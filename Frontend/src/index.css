@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-coffee-dark: #3E2723;
+  --color-coffee: #6F4E37;
+  --color-coffee-light: #A67B5B;
+  --color-coffee-pale: #EFEBE9;
+  
+  --color-sky-blue: #87CEEB;
+  --color-sky-blue-dark: #00BFFF;
+  --color-sky-blue-light: #E0F7FA;
+  
+  --font-heading: 'Poppins', 'Inter', sans-serif;
+  --font-body: 'Roboto', 'Open Sans', sans-serif;
+  
+  --radius-custom: 0.75rem;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-body bg-white text-gray-900 antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-semibold tracking-tight;
+  }
+}
+
+/* Custom styles for section blur effect */
+.blur-on-scroll {
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.blur-on-scroll.scrolled-past {
+  filter: blur(4px);
+  opacity: 0.6;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6F4E37;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3E2723;
+}
