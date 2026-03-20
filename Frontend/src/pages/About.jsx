@@ -4,13 +4,18 @@ import { Target, Eye, PenTool, ShieldCheck, Microscope, HeartHandshake } from 'l
 import { SectionWrapper } from '../components/SectionWrapper';
 
 const PhilosophyCard = ({ icon: Icon, title, text }) => (
-    <div className="p-10 bg-white rounded-3xl border border-gray-100 hover:shadow-xl transition-all duration-500 group">
-        <div className="w-16 h-16 bg-sky-blue-light text-coffee rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+    <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="p-10 bg-white rounded-3xl border border-slate-100 hover:shadow-xl transition-all duration-500 group"
+    >
+        <div className="w-16 h-16 bg-slate-50 text-primary-blue rounded-2xl flex items-center justify-center mb-8 group-hover:bg-accent-red group-hover:text-white transition-all duration-500 shadow-inner">
             <Icon className="w-8 h-8" />
         </div>
-        <h3 className="text-2xl font-bold font-heading text-coffee-dark mb-4">{title}</h3>
-        <p className="text-gray-600 leading-relaxed">{text}</p>
-    </div>
+        <h3 className="text-2xl font-black font-heading text-primary-blue mb-4 tracking-tight">{title}</h3>
+        <p className="text-slate-600 leading-relaxed font-medium">{text}</p>
+    </motion.div>
 );
 
 export const About = () => {
@@ -20,29 +25,30 @@ export const About = () => {
                 {/* Intro */}
                 <div className="grid lg:grid-cols-2 gap-20 items-center mb-32">
                     <SectionWrapper>
-                        <span className="inline-block px-4 py-1.5 bg-sky-blue-light text-coffee-dark text-xs font-bold tracking-widest uppercase rounded-full mb-6">
+                        <span className="inline-flex items-center gap-2 px-4 py-2 bg-accent-red/10 text-accent-red text-[10px] font-black tracking-[0.3em] uppercase rounded-lg mb-8 border border-accent-red/20 shadow-sm">
+                            <div className="w-1.5 h-1.5 bg-accent-red rounded-full animate-pulse" />
                             Our Legacy
                         </span>
-                        <h1 className="text-4xl md:text-6xl font-bold font-heading text-coffee-dark mb-8 leading-[1.1]">
-                            Crafting Excellence <br />
-                            <span className="text-sky-blue-dark text-4xl md:text-5xl">in Every Single Stitch.</span>
+                        <h1 className="text-5xl md:text-7xl font-black font-heading text-primary-blue mb-10 leading-[0.95] tracking-tighter">
+                            Crafting Precision <br />
+                            <span className="text-transparent bg-clip-text bg-linear-to-r from-accent-red to-red-500">In Every Stitch.</span>
                         </h1>
                         <p className="text-gray-600 text-lg leading-relaxed mb-8">
                             Founded on the pillars of precision and integrity, Fusion Sports Wear Pvt Ltd has evolved from a small boutique workshop into one of India’s premier institutional manufacturing facilities.
                         </p>
-                        <div className="grid grid-cols-2 gap-8 py-8 border-t border-gray-100">
-                            <div>
-                                <h4 className="text-3xl font-bold text-coffee mb-1">15+</h4>
-                                <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">Years of Expertise</p>
-                            </div>
-                            <div>
-                                <h4 className="text-3xl font-bold text-coffee mb-1">100%</h4>
-                                <p className="text-xs text-gray-500 uppercase font-bold tracking-widest">In-house Production</p>
-                            </div>
+                        <div className="grid grid-cols-2 gap-10 py-10 border-t border-slate-100">
+                            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+                                <h4 className="text-4xl font-black text-primary-blue mb-2 tracking-tighter">15+</h4>
+                                <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest">Years of Expertise</p>
+                            </motion.div>
+                            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} transition={{ delay: 0.1 }}>
+                                <h4 className="text-4xl font-black text-accent-red mb-2 tracking-tighter">100%</h4>
+                                <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest">In-house Production</p>
+                            </motion.div>
                         </div>
                     </SectionWrapper>
                     <div className="relative">
-                        <div className="absolute inset-0 bg-coffee rounded-[3rem] rotate-3 -z-10" />
+                        <div className="absolute inset-0 bg-primary-blue rounded-[3rem] rotate-3 -z-10" />
                         <img
                             src="https://images.unsplash.com/photo-1558444479-c84825d2ea40?auto=format&fit=crop&q=80&w=1000"
                             alt="Manufacturing"
@@ -52,31 +58,41 @@ export const About = () => {
                 </div>
 
                 {/* Vision & Mission */}
-                <div className="grid md:grid-cols-2 gap-8 mb-32">
-                    <div className="bg-coffee-dark p-12 md:p-16 rounded-[3rem] text-white overflow-hidden relative">
-                        <Target className="absolute top-10 right-10 w-32 h-32 text-white/5" />
-                        <h2 className="text-3xl font-bold font-heading mb-6 flex items-center gap-4">
-                            <Target className="text-sky-blue" /> Vision
+                <div className="grid md:grid-cols-2 gap-12 mb-32">
+                    <motion.div 
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        className="bg-primary-blue p-16 rounded-[4rem] text-white overflow-hidden relative shadow-2xl"
+                    >
+                        <Target className="absolute -top-10 -right-10 w-48 h-48 text-white/5 rotate-12" />
+                        <h2 className="text-3xl font-black font-heading mb-8 flex items-center gap-4 tracking-tight text-white">
+                            <Target className="text-accent-red" /> Vision
                         </h2>
-                        <p className="text-gray-300 text-xl leading-relaxed">
+                        <p className="text-slate-300 text-xl leading-relaxed font-medium">
                             To be the global benchmark for institutional garmenting—where cutting-edge technology meets human craftsmanship to define brand identities.
                         </p>
-                    </div>
-                    <div className="bg-coffee-pale p-12 md:p-16 rounded-[3rem] text-coffee-dark overflow-hidden relative">
-                        <Eye className="absolute top-10 right-10 w-32 h-32 text-coffee/5" />
-                        <h2 className="text-3xl font-bold font-heading mb-6 flex items-center gap-4">
-                            <Eye className="text-coffee" /> Mission
+                    </motion.div>
+                    <motion.div 
+                        initial={{ opacity: 0, x: 20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        className="bg-accent-red p-16 rounded-[4rem] text-white overflow-hidden relative shadow-2xl"
+                    >
+                        <Eye className="absolute -top-10 -right-10 w-48 h-48 text-white/5 -rotate-12" />
+                        <h2 className="text-3xl font-black font-heading mb-8 flex items-center gap-4 tracking-tight text-white">
+                            <Eye className="text-white" /> Mission
                         </h2>
-                        <p className="text-gray-600 text-xl leading-relaxed">
+                        <p className="text-red-50/90 text-xl leading-relaxed font-medium">
                             Empowering institutions with durable, comfortable, and aesthetically superior apparel through transparent and highly efficient manufacturing processes.
                         </p>
-                    </div>
+                    </motion.div>
                 </div>
 
                 {/* Philosophy */}
                 <SectionWrapper className="mb-32">
                     <div className="text-center max-w-2xl mx-auto mb-20">
-                        <h2 className="text-3xl md:text-5xl font-bold font-heading text-coffee-dark mb-6">Our Philosophy</h2>
+                        <h2 className="text-3xl md:text-5xl font-black font-heading text-primary-blue mb-6 tracking-tighter">Our Philosophy</h2>
                         <p className="text-gray-500">How we maintain the highest standards in the industry.</p>
                     </div>
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, Enum
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import enum
-from app.Infrastructure.database import Base
+from app.infrastructure.database import Base
 
 
 class EnquiryStatus(str, enum.Enum):
@@ -19,6 +19,7 @@ class Enquiry(Base):
     email = Column(String(255), nullable=False)
     phone = Column(String(20), nullable=True)
     message = Column(Text, nullable=False)
+    quantity = Column(Integer, default=1)
     status = Column(Enum(EnquiryStatus), default=EnquiryStatus.pending)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     product_id = Column(Integer, ForeignKey("products.id"), nullable=True)

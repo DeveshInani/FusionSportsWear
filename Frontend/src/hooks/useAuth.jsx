@@ -1,4 +1,5 @@
 import { useState, useEffect, createContext, useContext } from 'react';
+import api from '../utils/api';
 
 const AuthContext = createContext(null);
 
@@ -15,9 +16,36 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
-    const login = (userData) => {
-        setUser(userData);
-        localStorage.setItem('fusion_user', JSON.stringify(userData));
+    const login = async (email, password) => {
+        try {
+            const response = await api.post('/auth/login', { email, password });
+            const userData = response.data;
+            setUser(userData);
+            localStorage.setItem('fusion_user', JSON.stringify(userData));
+            return { success: true, user: userData };
+        } catch (error) {
+            console.error('Login failed:', error);
+            return {
+                success: false,
+                message: error.response?.data?.detail || 'Login failed'
+            };
+        }
+    };
+
+    const signup = async (name, email, password) => {
+        try {
+            const response = await api.post('/auth/signup', { name, email, password });
+            const userData = response.data;
+            setUser(userData);
+            localStorage.setItem('fusion_user', JSON.stringify(userData));
+            return { success: true };
+        } catch (error) {
+            console.error('Signup failed:', error);
+            return {
+                success: false,
+                message: error.response?.data?.detail || 'Signup failed'
+            };
+        }
     };
 
     const logout = () => {
@@ -26,7 +54,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, signup, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );

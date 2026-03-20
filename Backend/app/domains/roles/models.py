@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.Infrastructure.database import Base
+from app.infrastructure.database import Base
 
 
 class Role(Base):

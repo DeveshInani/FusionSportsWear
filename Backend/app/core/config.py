@@ -1,8 +1,8 @@
 import os
 from pydantic_settings import BaseSettings
 
-# Get path to root (config.py -> core -> app -> Backend -> root)
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+# Get path to Backend dir (config.py -> core -> app -> Backend)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
 
 class Settings(BaseSettings):

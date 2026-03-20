@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.Infrastructure.database import Base
+from app.infrastructure.database import Base
 
 
 class User(Base):
@@ -19,3 +19,5 @@ class User(Base):
     # Relationships
     role = relationship("Role", back_populates="users")
     enquiries = relationship("Enquiry", back_populates="user")
+    employee_profile = relationship("EmployeeProfile", back_populates="user", uselist=False)
+    custom_orders = relationship("CustomOrder", back_populates="user", cascade="all, delete-orphan")

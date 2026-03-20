@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-coffee-dark: #3E2723;
-  --color-coffee: #6F4E37;
-  --color-coffee-light: #A67B5B;
-  --color-coffee-pale: #EFEBE9;
+  --color-primary-blue: #0F172A;
+  --color-accent-red: #BE123B;
+  --color-soft-blue: #3B82F6;
+  --color-elegant-gray: #F8FAFC;
   
-  --color-sky-blue: #87CEEB;
-  --color-sky-blue-dark: #00BFFF;
-  --color-sky-blue-light: #E0F7FA;
+  --color-blue-900: #0F172A;
+  --color-red-700: #BE123B;
+  --color-blue-500: #3B82F6;
   
-  --font-heading: 'Poppins', 'Inter', sans-serif;
-  --font-body: 'Roboto', 'Open Sans', sans-serif;
+  --font-heading: 'Montserrat', 'Inter', sans-serif;
+  --font-body: 'Inter', 'Roboto', sans-serif;
   
-  --radius-custom: 0.75rem;
+  --radius-custom: 1rem;
 }
 
 @layer base {
@@ -27,37 +27,46 @@
   }
 
   body {
-    @apply font-body bg-white text-gray-900 antialiased;
+    @apply font-body bg-elegant-gray text-slate-900 antialiased;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-semibold tracking-tight;
+    @apply font-heading font-bold tracking-tight text-primary-blue;
   }
+}
+
+.glass {
+  @apply bg-white/70 backdrop-blur-md border border-white/20;
+}
+
+.glass-dark {
+  @apply bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10;
 }
 
 /* Custom styles for section blur effect */
 .blur-on-scroll {
-  transition: filter 0.3s ease, opacity 0.3s ease;
+  transition: filter 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
 }
 
 .blur-on-scroll.scrolled-past {
-  filter: blur(4px);
-  opacity: 0.6;
+  filter: blur(8px);
+  opacity: 0.4;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #6F4E37;
-  border-radius: 4px;
+  background: #0F172A;
+  border-radius: 5px;
+  border: 2px solid #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3E2723;
+  background: #BE123B;
 }

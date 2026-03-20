@@ -14,17 +14,14 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 # Add Backend to path so `app.*` imports work
-BACKEND_DIR = os.path.join(BASE_DIR, "Backend")
-if BACKEND_DIR not in sys.path:
-    sys.path.insert(0, BACKEND_DIR)
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 
 # Import Base and all models (so Alembic can autogenerate)
-# Using consistent casing: app.Infrastructure
-from app.Infrastructure.database import Base
-from app.domains.users.models import User
-from app.domains.roles.models import Role
-from app.domains.enquiries.models import Enquiry
-from app.domains.catalogue.models import Product
+# Using consistent casing: app.infrastructure
+from app.infrastructure.database import Base
+from app.infrastructure.models import *
+
 
 # Alembic Config object
 config = context.config

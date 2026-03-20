@@ -3,7 +3,7 @@ from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from app.Infrastructure.database import SessionLocal
+from app.infrastructure.database import SessionLocal
 from app.domains.users.models import User
 from app.middleware.auth import validate_token
 
@@ -20,10 +20,10 @@ async def get_current_user(
     db: Session = Depends(get_db), 
     token: str = Depends(oauth2_scheme)
 ) -> User:
-    # Use the validation logic from middleware/auth.py
-    user_id = validate_token(token)
+    # validate_token returns the 'sub' from JWT, which is the user's email
+    user_email = validate_token(token)
     
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    user = db.query(User).filter(User.email == user_email).first()
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
     return user

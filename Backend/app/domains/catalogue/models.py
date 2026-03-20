@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, String, Text, Float, Boolean, DateTime
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from app.Infrastructure.database import Base
+from app.infrastructure.database import Base
 
 
 class Product(Base):
@@ -12,6 +12,7 @@ class Product(Base):
     slug = Column(String(300), unique=True, nullable=False)
     description = Column(Text, nullable=True)
     category = Column(String(100), nullable=True)
+    group = Column(String(50), nullable=True) # 'sports' or 'uniform'
     price = Column(Float, nullable=True)
     sku = Column(String(100), unique=True, nullable=True)
     stock = Column(Integer, default=0)

@@ -1,0 +1,33 @@
+import requests
+
+base_url = "http://localhost:8000/api/v1"
+
+def test_login_options():
+    print("Testing OPTIONS /auth/login...")
+    try:
+        response = requests.options(f"{base_url}/auth/login", headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type"
+        })
+        print(f"Status: {response.status_code}")
+        print(f"Headers: {response.headers}")
+    except Exception as e:
+        print(f"Error: {e}")
+
+def test_login_post():
+    print("\nTesting POST /auth/login...")
+    try:
+        data = {
+            "email": "deveshinani839@gmail.com",
+            "password": "Devesh@839"
+        }
+        response = requests.post(f"{base_url}/auth/login", json=data)
+        print(f"Status: {response.status_code}")
+        print(f"Response: {response.text}")
+    except Exception as e:
+        print(f"Error: {e}")
+
+if __name__ == "__main__":
+    test_login_options()
+    test_login_post()

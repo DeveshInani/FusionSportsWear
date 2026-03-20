@@ -1,160 +1,246 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ChevronRight, ShieldCheck, Factory, Printer, Truck, Users, School, Building2, Palmtree, UserRoundSearch } from 'lucide-react';
+import { 
+    ChevronRight, 
+    ShieldCheck, 
+    Factory, 
+    Printer, 
+    Truck, 
+    Users, 
+    School, 
+    Building2, 
+    Trophy,
+    CheckCircle2,
+    Store,
+    Scissors,
+    Zap,
+    MessageSquare
+} from 'lucide-react';
 import { SectionWrapper } from '../components/SectionWrapper';
 import { Hero3D } from '../components/Hero3D';
 import { Link } from 'react-router-dom';
 
-const ServiceCard = ({ icon: Icon, title, description }) => (
-    <div className="bg-white p-8 rounded-radius-custom shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 group">
-        <div className="w-14 h-14 bg-sky-blue-light text-coffee rounded-xl flex items-center justify-center mb-6 group-hover:bg-coffee group-hover:text-white transition-colors duration-300">
-            <Icon className="w-7 h-7" />
+const ServiceCard = ({ icon: Icon, title, items }) => (
+    <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="bg-white p-10 rounded-[2.5rem] shadow-sm border border-slate-100 hover:shadow-2xl hover:border-accent-red/20 transition-all duration-500 group relative overflow-hidden"
+    >
+        <div className="absolute top-0 left-0 w-2 h-0 bg-accent-red group-hover:h-full transition-all duration-500" />
+        <div className="w-16 h-16 bg-slate-50 text-primary-blue rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary-blue group-hover:text-white transition-all duration-500 shadow-inner">
+            <Icon className="w-8 h-8" />
         </div>
-        <h3 className="text-xl font-bold mb-3 font-heading text-coffee-dark">{title}</h3>
-        <p className="text-gray-600 text-sm leading-relaxed">{description}</p>
-    </div>
+        <h3 className="text-2xl font-black mb-6 font-heading text-primary-blue leading-tight uppercase tracking-tight">{title}</h3>
+        <ul className="space-y-4">
+            {items.map((item, idx) => (
+                <li key={idx} className="flex items-center gap-3 text-slate-600 font-medium text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-accent-red shrink-0" />
+                    {item}
+                </li>
+            ))}
+        </ul>
+    </motion.div>
 );
 
-const CapabilityItem = ({ title, img }) => (
-    <div className="relative group overflow-hidden rounded-radius-custom aspect-[4/3] bg-gray-200">
-        <div className="absolute inset-0 bg-gradient-to-t from-coffee-dark/80 via-transparent to-transparent z-10" />
+const ProductPreview = ({ title, img }) => (
+    <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        className="relative group overflow-hidden rounded-4xl aspect-square bg-slate-100 shadow-lg border border-slate-200"
+    >
+        <div className="absolute inset-0 bg-gradient-to-t from-primary-blue via-transparent to-transparent z-10 opacity-60 group-hover:opacity-90 transition-opacity duration-500" />
         <img
             src={img}
             alt={title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
         />
-        <div className="absolute bottom-6 left-6 z-20">
-            <h4 className="text-white font-bold text-lg font-heading">{title}</h4>
+        <div className="absolute bottom-6 left-6 right-6 z-20">
+            <h4 className="text-white font-black text-lg font-heading tracking-tight leading-tight uppercase">{title}</h4>
         </div>
-    </div>
+    </motion.div>
 );
 
 export const Home = () => {
     return (
-        <div className="overflow-x-hidden">
+        <div className="overflow-x-hidden bg-white">
             {/* Hero Section */}
-            <section className="relative min-h-screen flex items-center pt-20 pb-32 px-6">
+            <section className="relative min-h-[90vh] flex items-center pt-20 pb-32 px-6">
                 <Hero3D />
                 <div className="max-w-7xl mx-auto w-full">
                     <motion.div
                         initial={{ opacity: 0, x: -50 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ duration: 1 }}
-                        className="max-w-2xl"
+                        className="max-w-3xl"
                     >
-                        <span className="inline-block px-4 py-1.5 bg-coffee/10 text-coffee text-xs font-bold tracking-widest uppercase rounded-full mb-6">
-                            Industrial Grade Manufacturing
+                        <span className="inline-flex items-center gap-2 px-4 py-2 bg-accent-red/10 text-accent-red text-[10px] font-black tracking-[0.3em] uppercase rounded-lg mb-8 border border-accent-red/20 shadow-sm">
+                            <div className="w-1.5 h-1.5 bg-accent-red rounded-full animate-pulse" />
+                            Fusion Sportswear & Uniforms
                         </span>
-                        <h1 className="text-5xl lg:text-7xl font-bold font-heading text-coffee-dark leading-[1.1] mb-8">
-                            Premium Sportswear <br />
-                            <span className="text-sky-blue-dark">& Uniform Solutions</span>
+                        <h1 className="text-6xl lg:text-8xl font-black font-heading text-primary-blue leading-[0.9] mb-10 tracking-tighter text-balance">
+                            Fusion <br />
+                            <span className="text-transparent bg-clip-text bg-linear-to-r from-accent-red to-red-600">SportsWear Uniforms</span>
                         </h1>
-                        <p className="text-lg text-gray-600 mb-10 leading-relaxed max-w-xl">
-                            Partner with India's most trusted bulk manufacturing facility. We supply high-performance uniforms and sportswear to schools, corporate giants, and premium institutions nationwide.
+                        <p className="text-xl text-slate-600 mb-12 leading-relaxed max-w-2xl font-medium border-l-4 border-accent-red pl-6">
+                            One stop shop for all schools & corporate needs. We deliver high-performance uniforms and sportswear with industrial precision.
                         </p>
-                        <div className="flex flex-wrap gap-4">
-                            <Link to="/catalogue" className="px-8 py-4 bg-coffee text-white font-bold rounded-radius-custom flex items-center gap-2 hover:bg-coffee-dark transition-all shadow-lg hover:-translate-y-1">
-                                View Catalogue <ChevronRight className="w-5 h-5" />
+                        <div className="flex flex-wrap gap-6">
+                            <Link to="/catalogue" className="px-12 py-5 bg-primary-blue text-white font-black uppercase text-xs tracking-widest rounded-2xl flex items-center gap-3 hover:bg-slate-800 transition-all shadow-2xl shadow-primary-blue/30 active:scale-95 group">
+                                Explore Products <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                             </Link>
-                            <Link to="/contact" className="px-8 py-4 border-2 border-coffee text-coffee font-bold rounded-radius-custom hover:bg-coffee-pale transition-all">
-                                Get a Quote
+                            <Link to="/contact" className="px-12 py-5 border-2 border-slate-200 text-primary-blue font-black uppercase text-xs tracking-widest rounded-2xl hover:bg-slate-50 hover:border-primary-blue transition-all active:scale-95">
+                                Contact Us
                             </Link>
                         </div>
                     </motion.div>
                 </div>
             </section>
 
-            {/* Stats / Highlight Bar */}
-            <div className="bg-coffee-pale py-12 px-6">
-                <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
-                    {[
-                        { label: 'Annual Production', value: '2M+' },
-                        { label: 'Institutional Clients', value: '500+' },
-                        { label: 'Quality Check Points', value: '24' },
-                        { label: 'States Served', value: '28' },
-                    ].map((stat, i) => (
-                        <div key={i} className="text-center">
-                            <div className="text-3xl font-bold text-coffee mb-1 font-heading">{stat.value}</div>
-                            <div className="text-xs text-gray-500 uppercase tracking-widest font-semibold">{stat.label}</div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Who We Serve */}
-            <SectionWrapper className="py-24 px-6 bg-white" id="who-we-serve">
+            {/* Introduction Section */}
+            <SectionWrapper className="py-24 px-6 bg-slate-50">
                 <div className="max-w-7xl mx-auto">
-                    <div className="text-center max-w-3xl mx-auto mb-16">
-                        <h2 className="text-3xl md:text-4xl font-bold font-heading text-coffee-dark mb-6">Partners for Institutional Excellence</h2>
-                        <p className="text-gray-600">We understand the specific requirements of different sectors, providing tailored garments that combine comfort, durability, and brand identity.</p>
+                    <div className="grid lg:grid-cols-2 gap-16 items-center">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                        >
+                            <h2 className="text-3xl md:text-5xl font-black font-heading text-primary-blue mb-8 tracking-tight uppercase">Who We Are</h2>
+                            <p className="text-slate-600 text-lg leading-relaxed font-medium">
+                                We are a one-stop destination for high-quality school uniforms, sportswear, and corporate apparel. With complete in-house manufacturing capabilities, we ensure premium quality, customization, and timely delivery for every order.
+                            </p>
+                        </motion.div>
+                        <div className="grid grid-cols-2 gap-6">
+                            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col items-center text-center">
+                                <span className="text-4xl font-black text-accent-red mb-2">15+</span>
+                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Years Excellence</span>
+                            </div>
+                            <div className="bg-primary-blue p-8 rounded-3xl shadow-xl flex flex-col items-center text-center text-white">
+                                <span className="text-4xl font-black mb-2">100%</span>
+                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300">In-house Setup</span>
+                            </div>
+                        </div>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        <ServiceCard
+                </div>
+            </SectionWrapper>
+
+            {/* What We Offer */}
+            <SectionWrapper className="py-32 px-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-24">
+                        <h2 className="text-4xl md:text-5xl font-black font-heading text-primary-blue mb-6 tracking-tight uppercase">What We Offer</h2>
+                        <div className="w-24 h-2 bg-accent-red mx-auto rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                        <ServiceCard 
                             icon={School}
-                            title="Schools & Colleges"
-                            description="Durable, breathable, and uniform apparel designed for the active academic life."
+                            title="For Schools"
+                            items={[
+                                "School uniforms with logo",
+                                "House uniforms",
+                                "Sports kits & annual day dresses"
+                            ]}
                         />
-                        <ServiceCard
+                        <ServiceCard 
                             icon={Building2}
-                            title="Corporate Entities"
-                            description="Premium office wear and event apparel that reflects your corporate professional values."
+                            title="For Corporates"
+                            items={[
+                                "Shirts & trousers with branding",
+                                "Worker uniforms",
+                                "Promotional T-shirts & caps"
+                            ]}
                         />
-                        <ServiceCard
-                            icon={Palmtree}
-                            title="Sports Academies"
-                            description="Technical performance gear optimized for high-intensity training and competition."
-                        />
-                        <ServiceCard
-                            icon={Users}
-                            title="Hospitals & Clinics"
-                            description="Anti-microbial, hygienic, and comfortable scrubs and aprons for healthcare heroes."
-                        />
-                        <ServiceCard
-                            icon={ShieldCheck}
-                            title="Security & Police"
-                            description="Tactical-grade, reinforced uniforms that withstand the toughest field environments."
-                        />
-                        <ServiceCard
-                            icon={UserRoundSearch}
-                            title="Custom Bulk Orders"
-                            description="Consult with our designers for unique requirements and private label manufacturing."
+                        <ServiceCard 
+                            icon={Trophy}
+                            title="For Sports Clubs"
+                            items={[
+                                "Jerseys & sports kits",
+                                "Track suits",
+                                "Custom sublimation designs"
+                            ]}
                         />
                     </div>
                 </div>
             </SectionWrapper>
 
-            {/* Our Capabilities */}
-            <SectionWrapper className="py-24 px-6 bg-coffee-pale/30" id="capabilities">
+            {/* Product Preview Grid */}
+            <SectionWrapper className="py-32 px-6 bg-elegant-gray">
                 <div className="max-w-7xl mx-auto">
-                    <div className="grid lg:grid-cols-2 gap-16 items-center mb-20">
+                    <div className="flex justify-between items-end mb-16 px-4">
                         <div>
-                            <h2 className="text-3xl md:text-4xl font-bold font-heading text-coffee-dark mb-8">Integrated Manufacturing <br />Under One Roof</h2>
+                            <h2 className="text-4xl md:text-5xl font-black font-heading text-primary-blue mb-4 tracking-tight uppercase">Our Products</h2>
+                            <p className="text-slate-500 font-medium">Explore our premium range of industrial-grade apparel</p>
+                        </div>
+                        <Link to="/catalogue" className="hidden md:flex items-center gap-2 text-accent-red font-black uppercase text-xs tracking-widest hover:gap-4 transition-all">
+                            View All <ChevronRight className="w-5 h-5" />
+                        </Link>
+                    </div>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                        <ProductPreview title="School Uniforms" img="/images/home/school_uniform.png" />
+                        <ProductPreview title="Sports Wear" img="/images/home/sports_wear.png" />
+                        <ProductPreview title="Tracksuits & Hoodies" img="/images/home/tracksuit_hoodie.png" />
+                        <ProductPreview title="Blazers" img="/images/home/blazer.png" />
+                        <ProductPreview title="Accessories" img="/images/home/accessories.png" />
+                        <ProductPreview title="Round Neck T-Shirts" img="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=800" />
+                        <ProductPreview title="Shoes" img="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=800" />
+                        <ProductPreview title="Sublimation Prints" img="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&q=80&w=800" />
+                    </div>
+                </div>
+            </SectionWrapper>
+
+            {/* Why Choose Us & Manufacturing Strength */}
+            <SectionWrapper className="py-32 px-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="grid lg:grid-cols-2 gap-24">
+                        {/* Why Choose Us */}
+                        <div>
+                            <h2 className="text-4xl font-black font-heading text-primary-blue mb-12 tracking-tight uppercase">Why Choose Us</h2>
                             <div className="space-y-6">
                                 {[
-                                    { icon: Factory, title: 'Precision Stitching', desc: 'Japanese automated machinery for consistent seam strength and clean finishes.' },
-                                    { icon: Printer, title: 'Next-Gen Printing', desc: 'Specialized DTF, Screen, and Sublimation units for vibrant, long-lasting branding.' },
-                                    { icon: Truck, title: 'Global Logistics', desc: 'Secure packaging and reliable distribution channels across domestic and intl markets.' },
-                                ].map((cap, i) => (
-                                    <div key={i} className="flex gap-6">
-                                        <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm border border-coffee/10">
-                                            <cap.icon className="text-coffee w-6 h-6" />
+                                    "Premium quality fabrics",
+                                    "Fully customized designs",
+                                    "Advanced stitching & printing",
+                                    "Durable and comfortable wear",
+                                    "Timely delivery"
+                                ].map((item, i) => (
+                                    <motion.div 
+                                        key={i}
+                                        initial={{ opacity: 0, x: -20 }}
+                                        whileInView={{ opacity: 1, x: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: i * 0.1 }}
+                                        className="flex items-center gap-4 bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-accent-red/20 transition-all group"
+                                    >
+                                        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm group-hover:bg-accent-red group-hover:text-white transition-all">
+                                            <Zap className="w-5 h-5" />
                                         </div>
-                                        <div>
-                                            <h4 className="font-bold text-lg mb-1">{cap.title}</h4>
-                                            <p className="text-gray-600 text-sm leading-relaxed">{cap.desc}</p>
-                                        </div>
-                                    </div>
+                                        <span className="font-bold text-primary-blue uppercase text-xs tracking-widest">{item}</span>
+                                    </motion.div>
                                 ))}
                             </div>
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-4 pt-8">
-                                <CapabilityItem title="Sublimation Tech" img="https://images.unsplash.com/photo-1620012253295-c05717270389?auto=format&fit=crop&q=80&w=800" />
-                                <CapabilityItem title="Embroidery" img="https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&q=80&w=800" />
-                            </div>
-                            <div className="space-y-4">
-                                <CapabilityItem title="DTF Printing" img="https://images.unsplash.com/photo-1521124634033-ec9cf9758774?auto=format&fit=crop&q=80&w=800" />
-                                <CapabilityItem title="Garmenting" img="https://images.unsplash.com/photo-1516762689617-e1cffcef479d?auto=format&fit=crop&q=80&w=800" />
+
+                        {/* Manufacturing Strength */}
+                        <div className="bg-primary-blue rounded-[3rem] p-12 md:p-16 text-white relative overflow-hidden shadow-2xl">
+                            <div className="absolute top-0 right-0 w-64 h-64 bg-accent-red/10 rounded-full blur-[100px] -mr-32 -mt-32" />
+                            <h2 className="text-3xl font-black font-heading mb-12 tracking-tight uppercase relative z-10">Manufacturing Strength</h2>
+                            <p className="text-slate-400 mb-10 font-medium relative z-10">We operate with a complete in-house setup including:</p>
+                            <div className="grid grid-cols-2 gap-8 relative z-10">
+                                {[
+                                    { icon: Scissors, label: "Stitching Unit" },
+                                    { icon: Printer, label: "Printing Unit" },
+                                    { icon: Factory, label: "Embroidery Unit" },
+                                    { icon: Store, label: "Dedicated Showroom" }
+                                ].map((unit, i) => (
+                                    <div key={i} className="flex flex-col gap-4 group">
+                                        <div className="w-14 h-14 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center group-hover:bg-accent-red group-hover:border-accent-red transition-all duration-500">
+                                            <unit.icon className="w-7 h-7" />
+                                        </div>
+                                        <span className="font-black uppercase text-[10px] tracking-widest text-slate-300">{unit.label}</span>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     </div>
@@ -164,25 +250,23 @@ export const Home = () => {
             {/* CTA Section */}
             <SectionWrapper className="py-24 px-6">
                 <div className="max-w-7xl mx-auto">
-                    <div className="bg-coffee-dark rounded-[2rem] p-12 md:p-20 text-center relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-sky-blue/10 rounded-full -mr-32 -mt-32 blur-3xl" />
-                        <div className="absolute bottom-0 left-0 w-64 h-64 bg-coffee-light/10 rounded-full -ml-32 -mb-32 blur-3xl" />
-
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        className="bg-accent-red rounded-[4rem] p-16 md:p-24 text-center relative overflow-hidden shadow-2xl"
+                    >
+                        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />
                         <div className="relative z-10">
-                            <h2 className="text-3xl md:text-5xl font-bold font-heading text-white mb-8">Ready to define your brand's <br className="hidden md:block" /> identity in high-quality fabric?</h2>
-                            <p className="text-coffee-pale/70 text-lg mb-12 max-w-2xl mx-auto">
-                                Request our complete swatches kit and physical product samples today.
-                            </p>
-                            <div className="flex flex-wrap justify-center gap-6">
-                                <button className="px-10 py-4 bg-sky-blue text-coffee-dark font-bold rounded-radius-custom hover:bg-white transition-all shadow-lg">
-                                    Request Swatch Kit
-                                </button>
-                                <Link to="/contact" className="px-10 py-4 border-2 border-white text-white font-bold rounded-radius-custom hover:bg-white/10 transition-all">
-                                    Consult an Expert
-                                </Link>
-                            </div>
+                            <h2 className="text-3xl md:text-5xl font-black font-heading text-white mb-8 tracking-tight leading-tight uppercase">
+                                Looking for customized uniforms <br className="hidden md:block" /> or bulk orders?
+                            </h2>
+                            <p className="text-white/80 text-xl font-medium mb-12">Get in touch with us today!</p>
+                            <Link to="/contact" className="inline-flex items-center gap-3 px-16 py-6 bg-white text-primary-blue font-black uppercase text-xs tracking-[0.2em] rounded-3xl hover:bg-primary-blue hover:text-white transition-all shadow-2xl active:scale-95 group">
+                                <MessageSquare className="w-5 h-5 group-hover:rotate-12 transition-transform" /> Contact Us Now
+                            </Link>
                         </div>
-                    </div>
+                    </motion.div>
                 </div>
             </SectionWrapper>
         </div>

@@ -4,20 +4,20 @@ import { ShoppingBag, Facebook, Instagram, Twitter, Linkedin, Mail, Phone, MapPi
 
 export const Footer = () => {
     return (
-        <footer className="bg-coffee-dark text-white pt-20 pb-10 px-6">
+        <footer className="bg-primary-blue text-white pt-24 pb-12 px-6 border-t border-white/5">
             <div className="max-w-7xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
                     {/* Company Identity */}
                     <div className="space-y-6">
-                        <Link to="/" className="flex items-center gap-2">
-                            <div className="w-10 h-10 bg-coffee-light rounded-lg flex items-center justify-center">
-                                <ShoppingBag className="text-coffee-dark w-6 h-6" />
+                        <Link to="/" className="flex items-center gap-3">
+                            <div className="w-11 h-11 bg-accent-red rounded-xl flex items-center justify-center shadow-lg shadow-accent-red/20">
+                                <ShoppingBag className="text-white w-6 h-6" />
                             </div>
                             <div>
-                                <span className="text-xl font-bold font-heading tracking-tight text-white">
+                                <span className="text-2xl font-black font-heading tracking-tighter text-white">
                                     FUSION
                                 </span>
-                                <span className="text-xs block font-medium tracking-widest -mt-1 text-sky-blue">
+                                <span className="text-[10px] block font-bold tracking-[0.3em] -mt-1 text-accent-red">
                                     SPORTS WEAR
                                 </span>
                             </div>
@@ -26,13 +26,13 @@ export const Footer = () => {
                             Fusion Sports Wear Pvt Ltd is a leading B2B manufacturing partner specializing in high-performance sportswear and institutional uniforms.
                         </p>
                         <div className="flex gap-4">
-                            <a href="#" className="p-2 bg-coffee rounded-full hover:bg-sky-blue transition-colors duration-300">
+                            <a href="#" className="p-2.5 bg-white/5 rounded-xl hover:bg-accent-red transition-all duration-300 border border-white/10">
                                 <Facebook className="w-4 h-4" />
                             </a>
-                            <a href="#" className="p-2 bg-coffee rounded-full hover:bg-sky-blue transition-colors duration-300">
+                            <a href="#" className="p-2.5 bg-white/5 rounded-xl hover:bg-accent-red transition-all duration-300 border border-white/10">
                                 <Instagram className="w-4 h-4" />
                             </a>
-                            <a href="#" className="p-2 bg-coffee rounded-full hover:bg-sky-blue transition-colors duration-300">
+                            <a href="#" className="p-2.5 bg-white/5 rounded-xl hover:bg-accent-red transition-all duration-300 border border-white/10">
                                 <Linkedin className="w-4 h-4" />
                             </a>
                         </div>
@@ -42,11 +42,11 @@ export const Footer = () => {
                     <div>
                         <h4 className="text-lg font-bold mb-6 font-heading">Quick Links</h4>
                         <ul className="space-y-4">
-                            {['Home', 'About Us', 'Product Catalogue', 'Manufacturing', 'Printing Tech', 'Infrastructure'].map((link) => (
+                            {['Home', 'About Us', 'Product Catalogue', 'Our Process'].map((link) => (
                                 <li key={link}>
                                     <Link
                                         to={`/${link.toLowerCase().replace(' ', '-')}`}
-                                        className="text-gray-400 hover:text-sky-blue transition-colors duration-200 text-sm"
+                                        className="text-slate-400 hover:text-accent-red transition-colors duration-200 text-sm font-medium"
                                     >
                                         {link}
                                     </Link>
@@ -61,7 +61,7 @@ export const Footer = () => {
                         <ul className="space-y-4">
                             {['T-Shirts', 'Corporate Uniforms', 'School Uniforms', 'Hospital Scrubs', 'Jerseys', 'Tracksuits'].map((product) => (
                                 <li key={product}>
-                                    <Link to="/catalogue" className="text-gray-400 hover:text-sky-blue transition-colors duration-200 text-sm">
+                                    <Link to="/catalogue" className="text-slate-400 hover:text-accent-red transition-colors duration-200 text-sm font-medium">
                                         {product}
                                     </Link>
                                 </li>
@@ -72,21 +72,21 @@ export const Footer = () => {
                     {/* Contact Info */}
                     <div className="space-y-6">
                         <h4 className="text-lg font-bold font-heading">Get in Touch</h4>
-                        <div className="space-y-4">
+                        <div className="space-y-5">
                             <div className="flex items-start gap-4">
-                                <MapPin className="text-sky-blue w-5 h-5 flex-shrink-0" />
-                                <p className="text-gray-400 text-sm">
+                                <MapPin className="text-accent-red w-5 h-5 flex-shrink-0" />
+                                <p className="text-slate-400 text-sm leading-relaxed">
                                     123 Manufacturing Zone, Industrial Area Phase II, <br />
                                     Bangalore, Karnataka - 560001
                                 </p>
                             </div>
                             <div className="flex items-center gap-4">
-                                <Phone className="text-sky-blue w-5 h-5 flex-shrink-0" />
-                                <p className="text-gray-400 text-sm">+91 98765 43210</p>
+                                <Phone className="text-accent-red w-5 h-5 flex-shrink-0" />
+                                <p className="text-slate-400 text-sm font-medium">+91 98765 43210</p>
                             </div>
                             <div className="flex items-center gap-4">
-                                <Mail className="text-sky-blue w-5 h-5 flex-shrink-0" />
-                                <p className="text-gray-400 text-sm">info@fusionsportswear.com</p>
+                                <Mail className="text-accent-red w-5 h-5 flex-shrink-0" />
+                                <p className="text-slate-400 text-sm font-medium">info@fusionsportswear.com</p>
                             </div>
                         </div>
                     </div>
