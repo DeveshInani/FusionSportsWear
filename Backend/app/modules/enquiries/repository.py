@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.domains.enquiries.models import Enquiry
-from app.domains.enquiries.schemas import EnquiryCreate
+from app.modules.enquiries.models import Enquiry
+from app.modules.enquiries.schemas import EnquiryCreate
 
 def create_enquiry(db: Session, enquiry: EnquiryCreate):
     db_enquiry = Enquiry(

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { DashboardLayout } from '../components/DashboardLayout';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { CalendarCheck, Wallet, CheckCircle, Clock, User, XCircle, Sun } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
-import api from '../utils/api';
+import { useAuth } from '@/hooks/useAuth';
+import api from '@/services/api';
 
 const StatCard = ({ label, value, icon: Icon, color, subValue }) => (
     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm relative overflow-hidden group">

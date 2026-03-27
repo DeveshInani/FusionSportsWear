@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock, MessageSquare, Send, Globe, CheckCircle, AlertCircle } from 'lucide-react';
-import { SectionWrapper } from '../components/SectionWrapper';
-import api from '../utils/api';
-import { useAuth } from '../hooks/useAuth';
-import { cn } from '../utils/cn';
+import { SectionWrapper } from '@/components/common/SectionWrapper';
+import api from '@/services/api';
+import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/utils/cn';
 
 const ContactInfo = ({ icon: Icon, title, content, subContent }) => (
     <div className="flex gap-6 p-6 rounded-2xl bg-white border border-gray-100 hover:shadow-md transition-shadow group">
@@ -70,7 +70,7 @@ export const Contact = () => {
     };
 
     return (
-        <div className="pt-32 pb-24 px-6 bg-white min-h-screen">
+        <div className="pt-16 pb-24 px-6 bg-white min-h-screen">
             <div className="max-w-7xl mx-auto">
                 <div className="grid lg:grid-cols-2 gap-20 items-start">
                     {/* Left Side: Info */}
@@ -83,26 +83,26 @@ export const Contact = () => {
                         <div className="space-y-6">
                             <ContactInfo
                                 icon={MapPin}
-                                title="Manufacturing HQ"
-                                content="Plot No. 45-B, Industrial Estate, Bannerghatta Road, Bangalore - 560076"
-                                subContent="Unit 1: Garmenting | Unit 2: Printing & Embroidery"
+                                title="Corporate Office & Studio"
+                                content="4-1-15/2&3, M.A. Estate, Opp. Eden Garden Function Hall, Hyderabad, Telangana – 500001"
+                                subContent="Industrial Hub | Central Logistics"
                             />
                             <ContactInfo
                                 icon={Mail}
                                 title="Business Enquiries"
-                                content="sales@fusionsportswear.com"
+                                content="fusionsports99@gmail.com"
                                 subContent="Expect a response within 4 working hours."
                             />
                             <ContactInfo
                                 icon={Phone}
                                 title="Phone & WhatsApp"
-                                content="+91 80 4455 6677 / +91 98765 43210"
-                                subContent="Mon - Sat: 9:00 AM to 7:00 PM"
+                                content="040-24766060 / +91 9849032961"
+                                subContent="Mobile: +91 9959550505"
                             />
                             <ContactInfo
                                 icon={Globe}
-                                title="Global Distribution"
-                                content="Exports to 12+ countries worldwide."
+                                title="Regional Focus"
+                                content="Serving Telangana & South India."
                             />
                         </div>
 

@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
-from app.domains.users.service import get_user_by_email
+from app.modules.users.service import get_user_by_email
 from app.core.security import verify_password, create_access_token
-from app.domains.auth.schemas import LoginRequest
+from app.modules.auth.schemas import LoginRequest
 
 def authenticate_user(db: Session, login_data: LoginRequest):
     user = get_user_by_email(db, login_data.email)

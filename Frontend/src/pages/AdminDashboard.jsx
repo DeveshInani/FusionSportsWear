@@ -1,5 +1,5 @@
 import React from 'react';
-import { DashboardLayout } from '../components/DashboardLayout';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { BarChart3, TrendingUp, Users, Factory, ArrowUpRight } from 'lucide-react';
 
 const AnalyticsCard = ({ label, value, trend, icon: Icon }) => (

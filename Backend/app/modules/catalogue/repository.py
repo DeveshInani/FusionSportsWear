@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.domains.catalogue.models import Product
-from app.domains.catalogue.schemas import ProductCreate
+from app.modules.catalogue.models import Product
+from app.modules.catalogue.schemas import ProductCreate
 
 def get_product(db: Session, product_id: int):
     return db.query(Product).filter(Product.id == product_id).first()

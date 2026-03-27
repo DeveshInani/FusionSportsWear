@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.domains.enquiries import repository as repo
-from app.domains.enquiries.schemas import EnquiryCreate
+from app.modules.enquiries import repository as repo
+from app.modules.enquiries.schemas import EnquiryCreate
 
 def submit_enquiry(db: Session, enquiry_data: EnquiryCreate):
     return repo.create_enquiry(db, enquiry_data)

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { DashboardLayout } from '../components/DashboardLayout';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { CheckCircle, XCircle, Clock, Eye, MessageSquare, User, Filter } from 'lucide-react';
-import api from '../utils/api';
+import api from '@/services/api';
 
 export const AdminCustomOrders = () => {
     const [orders, setOrders] = useState([]);

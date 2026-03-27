@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { DashboardLayout } from '../components/DashboardLayout';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { Package, Clock, ShieldCheck, MessageSquare, Palette, ChevronRight, Download, Eye } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { Link } from 'react-router-dom';
-import api from '../utils/api';
+import api from '@/services/api';
 
 const StatCard = ({ label, value, icon: Icon, color }) => (
     <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">

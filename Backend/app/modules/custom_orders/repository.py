@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from app.domains.custom_orders.models import CustomOrder
+from app.modules.custom_orders.models import CustomOrder
 
 def create_custom_order(db: Session, user_id: int, order_data: dict):
     db_order = CustomOrder(

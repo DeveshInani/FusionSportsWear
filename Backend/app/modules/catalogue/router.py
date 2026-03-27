@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.infrastructure.database import get_db
-from app.domains.catalogue.schemas import ProductResponse, ProductCreate
-from app.domains.catalogue import service
+from app.modules.catalogue.schemas import ProductResponse, ProductCreate
+from app.modules.catalogue import service
 
 router = APIRouter()
 

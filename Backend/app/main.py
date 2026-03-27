@@ -2,7 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.infrastructure.database import Base, engine
-from app.infrastructure import models  # Import models for registration
+from app.infrastructure import models
+from app.shared.exceptions import global_exception_handler, AppException
+from app.middleware.security import SecurityHeadersMiddleware
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -13,6 +15,10 @@ app = FastAPI(
     version=settings.VERSION
 )
 
+# Register exception handlers
+app.add_exception_handler(Exception, global_exception_handler)
+app.add_exception_handler(AppException, global_exception_handler)
+
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
@@ -21,6 +27,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 @app.get("/", tags=["Health"])
 async def health_check():
@@ -31,11 +39,11 @@ async def health_check():
         "env": settings.ENV
     }
 
-from app.domains.auth.router import router as auth_router
-from app.domains.catalogue.router import router as catalogue_router
-from app.domains.enquiries.router import router as enquiry_router
-from app.domains.staff.router import router as staff_router
-from app.domains.custom_orders.router import router as custom_orders_router
+from app.modules.auth.router import router as auth_router
+from app.modules.catalogue.router import router as catalogue_router
+from app.modules.enquiries.router import router as enquiry_router
+from app.modules.staff.router import router as staff_router
+from app.modules.custom_orders.router import router as custom_orders_router
 
 app.include_router(auth_router, prefix="/api/v1/auth", tags=["Auth"])
 app.include_router(catalogue_router, prefix="/api/v1/catalogue", tags=["Catalogue"])

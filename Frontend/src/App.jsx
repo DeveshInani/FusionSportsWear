@@ -1,26 +1,27 @@
 import React from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Home } from './pages/Home';
-import { About } from './pages/About';
-import { Catalogue } from './pages/Catalogue';
-import { More } from './pages/More';
-import { Contact } from './pages/Contact';
-import { Login } from './pages/Login';
-import { Signup } from './pages/Signup';
-import { AdminDashboard } from './pages/AdminDashboard';
-import { AdminEnquiries } from './pages/AdminEnquiries';
-import { AdminStaff } from './pages/AdminStaff';
-import { AdminCustomOrders } from './pages/AdminCustomOrders';
-import { DesignStudio } from './pages/DesignStudio';
-import { StaffDashboard } from './pages/StaffDashboard';
-import { CustomerDashboard } from './pages/CustomerDashboard';
-import { UnderConstruction } from './pages/UnderConstruction';
-import { Settings } from './pages/Settings';
-import { Navbar } from './components/Navbar';
-import { Footer } from './components/Footer';
+import { Home } from '@/pages/Home';
+import { About } from '@/pages/About';
+import { Catalogue } from '@/pages/Catalogue';
+import { More } from '@/pages/More';
+import { OurProcess } from '@/pages/OurProcess';
+import { Contact } from '@/pages/Contact';
+import { Login } from '@/pages/Login';
+import { Signup } from '@/pages/Signup';
+import { AdminDashboard } from '@/pages/AdminDashboard';
+import { AdminEnquiries } from '@/pages/AdminEnquiries';
+import { AdminStaff } from '@/pages/AdminStaff';
+import { AdminCustomOrders } from '@/pages/AdminCustomOrders';
+import { DesignStudio } from '@/pages/DesignStudio';
+import { StaffDashboard } from '@/pages/StaffDashboard';
+import { CustomerDashboard } from '@/pages/CustomerDashboard';
+import { UnderConstruction } from '@/pages/UnderConstruction';
+import { Settings } from '@/pages/Settings';
+import { Navbar } from '@/components/common/Navbar';
+import { Footer } from '@/components/common/Footer';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from './hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading } = useAuth();
@@ -48,7 +49,7 @@ function App() {
     <AnimatePresence mode="wait">
       <div className="flex flex-col min-h-screen">
         <Navbar />
-        <main className="grow">
+        <main className="grow pt-20">
           <Routes location={location} key={location.pathname}>
             {/* Public Pages */}
             <Route path="/" element={<Home />} />
@@ -57,7 +58,7 @@ function App() {
             <Route path="/catalogue" element={<Catalogue />} />
             <Route path="/product-catalogue" element={<Catalogue />} />
             <Route path="/more" element={<More />} />
-            <Route path="/our-process" element={<More />} />
+            <Route path="/our-process" element={<OurProcess />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/contact-us" element={<Contact />} />
 

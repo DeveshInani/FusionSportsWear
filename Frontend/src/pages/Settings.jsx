@@ -1,5 +1,5 @@
 import React from 'react';
-import { SectionWrapper } from '../components/SectionWrapper';
+import { SectionWrapper } from '@/components/common/SectionWrapper';
 import { Settings as SettingsIcon, User, Bell, Shield, CreditCard } from 'lucide-react';
 
 export const Settings = () => {

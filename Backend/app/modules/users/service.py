@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
-from app.domains.users.models import User
-from app.domains.roles.models import Role # Import Role
-from app.domains.auth.schemas import SignupRequest
+from app.modules.users.models import User
+from app.modules.roles.models import Role # Import Role
+from app.modules.auth.schemas import SignupRequest
 from app.core.security import hash_password
 
 def get_user_by_email(db: Session, email: str):

@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { DashboardLayout } from '../components/DashboardLayout';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import {
     Clock, Search, Filter, MessageSquare, User, Package,
     Calendar, ChevronRight, CheckCircle, XCircle, Trash2,
     MoreVertical, Eye, AlertCircle, RefreshCw, X, Phone
 } from 'lucide-react';
-import api from '../utils/api';
-import { cn } from '../utils/cn';
+import api from '@/services/api';
+import { cn } from '@/utils/cn';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export const AdminEnquiries = () => {

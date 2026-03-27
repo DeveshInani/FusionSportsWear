@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
-from app.domains.staff import repository as staff_repo
-from app.domains.users.service import get_user_by_email
-from app.domains.users.models import User
-from app.domains.roles.models import Role
-from app.domains.staff.schemas import StaffCreate, FinanceOverview
+from app.modules.staff import repository as staff_repo
+from app.modules.users.service import get_user_by_email
+from app.modules.users.models import User
+from app.modules.roles.models import Role
+from app.modules.staff.schemas import StaffCreate, FinanceOverview
 from app.core.security import hash_password
 from datetime import date
 from fastapi import HTTPException

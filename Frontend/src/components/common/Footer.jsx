@@ -76,17 +76,17 @@ export const Footer = () => {
                             <div className="flex items-start gap-4">
                                 <MapPin className="text-accent-red w-5 h-5 flex-shrink-0" />
                                 <p className="text-slate-400 text-sm leading-relaxed">
-                                    123 Manufacturing Zone, Industrial Area Phase II, <br />
-                                    Bangalore, Karnataka - 560001
+                                    4-1-15/2&3, M.A. Estate, Opp. Eden Garden Function Hall, <br />
+                                    Hyderabad, Telangana – 500001
                                 </p>
                             </div>
                             <div className="flex items-center gap-4">
                                 <Phone className="text-accent-red w-5 h-5 flex-shrink-0" />
-                                <p className="text-slate-400 text-sm font-medium">+91 98765 43210</p>
+                                <p className="text-slate-400 text-sm font-medium">040-24766060 / +91 9849032961</p>
                             </div>
                             <div className="flex items-center gap-4">
                                 <Mail className="text-accent-red w-5 h-5 flex-shrink-0" />
-                                <p className="text-slate-400 text-sm font-medium">info@fusionsportswear.com</p>
+                                <p className="text-slate-400 text-sm font-medium">fusionsports99@gmail.com</p>
                             </div>
                         </div>
                     </div>

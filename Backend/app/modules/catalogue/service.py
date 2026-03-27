@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.domains.catalogue import repository as repo
-from app.domains.catalogue.schemas import ProductCreate
+from app.modules.catalogue import repository as repo
+from app.modules.catalogue.schemas import ProductCreate
 
 def list_products(db: Session, category: str = None, group: str = None, skip: int = 0, limit: int = 100):
     return repo.get_products(db, skip=skip, limit=limit, category=category, group=group)

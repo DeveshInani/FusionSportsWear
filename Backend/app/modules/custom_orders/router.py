@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from typing import List
 from app.infrastructure.database import get_db
 from app.shared.dependencies import get_current_user
-from app.domains.custom_orders import schemas, service
-from app.domains.users.models import User
+from app.modules.custom_orders import schemas, service
+from app.modules.users.models import User
 
 router = APIRouter()
 

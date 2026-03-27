@@ -1,4 +1,7 @@
 import os
+import json
+from typing import List, Union
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 # Get path to Backend dir (config.py -> core -> app -> Backend)
@@ -11,7 +14,16 @@ class Settings(BaseSettings):
     ENV: str = "development"
     
     # CORS
-    CORS_ORIGINS: list[str] = ["*"]
+    CORS_ORIGINS: Union[List[str], str] = []
+    
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def assemble_cors_origins(cls, v: Union[str, List[str]]) -> Union[List[str], str]:
+        if isinstance(v, str) and not v.startswith("["):
+            return [i.strip() for i in v.split(",")]
+        elif isinstance(v, str) and v.startswith("["):
+            return json.loads(v)
+        return v
     
     # Database
     DB_HOST: str

@@ -4,7 +4,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.infrastructure.database import SessionLocal
-from app.domains.users.models import User
+from app.modules.users.models import User
 from app.middleware.auth import validate_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/login")

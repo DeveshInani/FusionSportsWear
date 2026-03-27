@@ -1,7 +1,7 @@
 import React from 'react';
 import { useInView } from 'react-intersection-observer';
 import { motion } from 'framer-motion';
-import { cn } from '../utils/cn';
+import { cn } from '@/utils/cn';
 
 export const SectionWrapper = ({ children, className, id }) => {
     const { ref, inView, entry } = useInView({

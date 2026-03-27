@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import List
 from app.infrastructure.database import get_db
-from app.domains.staff import schemas, service, repository as staff_repo
+from app.modules.staff import schemas, service, repository as staff_repo
 from app.shared.dependencies import get_current_user
 
 router = APIRouter()

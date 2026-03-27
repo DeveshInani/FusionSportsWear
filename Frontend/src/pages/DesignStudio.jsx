@@ -3,9 +3,9 @@ import { Canvas as FabricCanvas, Path, IText, FabricImage, Shadow, Rect } from '
 import { Canvas as ThreeCanvas, useFrame, useLoader } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Stage, PresentationControls, ContactShadows, Decal, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import { DashboardLayout } from '../components/DashboardLayout';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { Upload, Download, ShoppingBag, Layout, Type as TypeIcon, Palette, Layers, Save, Trash2, Undo2, Redo2, Box } from 'lucide-react';
-import api from '../utils/api';
+import api from '@/services/api';
 import { useNavigate } from 'react-router-dom';
 
 const GARMENT_TYPES = [

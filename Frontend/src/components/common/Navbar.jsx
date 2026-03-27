@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Menu, X, ShoppingBag, User, LogOut, LayoutDashboard, Settings } from 'lucide-react';
-import { cn } from '../utils/cn';
-import { useAuth } from '../hooks/useAuth';
+import { cn } from '@/utils/cn';
+import { useAuth } from '@/hooks/useAuth';
 
 const sportsCategories = [
     'Jerseys', 'Tracks', 'T-Shirts', 'Shorts', 'Socks', 'Sports Kits'
@@ -24,7 +24,7 @@ const navItems = [
             { label: 'Uniform Wear', group: 'uniform', items: uniformCategories }
         ]
     },
-    { name: 'Our Process', path: '/more' },
+    { name: 'Our Process', path: '/our-process' },
     { name: 'Contact Us', path: '/contact' },
 ];
 
@@ -52,6 +52,13 @@ export const Navbar = () => {
         // Simplified role mapping for frontend navigation
         const role = user.role_id === 1 ? 'admin' : user.role_id === 2 ? 'staff' : 'customer';
         return `/dashboard/${role}`;
+    };
+
+    const getRoleLabel = () => {
+        if (!user) return '';
+        if (user.role_id === 1) return 'Admin Account';
+        if (user.role_id === 2) return 'Staff Account';
+        return 'User Account';
     };
 
     return (
@@ -159,7 +166,7 @@ export const Navbar = () => {
                                         <div className="px-6 py-4 border-b border-slate-100 mb-2 bg-slate-50/50">
                                             <p className="text-sm font-bold text-primary-blue truncate">{user.name}</p>
                                             <p className="text-[10px] font-black text-accent-red uppercase tracking-widest mt-1">
-                                                {user.role_id === 1 ? 'Administrator' : user.role_id === 2 ? 'Operations Staff' : 'Partner Account'}
+                                                {getRoleLabel()}
                                             </p>
                                         </div>
                                         <Link to={getDashboardPath()} className="flex items-center gap-3 px-6 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-primary-blue transition-colors">
@@ -214,7 +221,7 @@ export const Navbar = () => {
                                     </div>
                                     <div>
                                         <p className="text-base font-bold text-white">{user.name}</p>
-                                        <p className="text-[10px] font-black text-accent-red uppercase tracking-[0.2em]">{user.role}</p>
+                                        <p className="text-[10px] font-black text-accent-red uppercase tracking-[0.2em]">{getRoleLabel()}</p>
                                     </div>
                                 </div>
                             )}

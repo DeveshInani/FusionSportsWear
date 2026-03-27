@@ -6,7 +6,7 @@ import {
     ShieldCheck, Crosshair, FlaskConical, Search,
     Factory, Truck, Microscope
 } from 'lucide-react';
-import { SectionWrapper } from '../components/SectionWrapper';
+import { SectionWrapper } from '@/components/common/SectionWrapper';
 
 const tabs = [
     { id: 'manufacturing', label: 'Manufacturing', icon: Factory },

@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 from app.infrastructure.database import SessionLocal, engine, Base
-from app.domains.catalogue.models import Product
-from app.domains.users.models import User
-from app.domains.enquiries.models import Enquiry
-from app.domains.roles.models import Role
+from app.modules.catalogue.models import Product
+from app.modules.users.models import User
+from app.modules.enquiries.models import Enquiry
+from app.modules.roles.models import Role
 from app.core.security import hash_password
 
 # Initialize database

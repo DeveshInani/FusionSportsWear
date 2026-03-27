@@ -1,7 +1,7 @@
 from typing import List
 from fastapi import Depends, HTTPException, status
 from app.shared.dependencies import get_current_active_user
-from app.domains.users.models import User
+from app.modules.users.models import User
 
 class RoleChecker:
     def __init__(self, allowed_roles: List[str]):

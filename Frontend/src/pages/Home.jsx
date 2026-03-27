@@ -16,8 +16,8 @@ import {
     Zap,
     MessageSquare
 } from 'lucide-react';
-import { SectionWrapper } from '../components/SectionWrapper';
-import { Hero3D } from '../components/Hero3D';
+import { SectionWrapper } from '@/components/common/SectionWrapper';
+import { Hero3D } from '@/components/common/Hero3D';
 import { Link } from 'react-router-dom';
 
 const ServiceCard = ({ icon: Icon, title, items }) => (
@@ -66,7 +66,7 @@ export const Home = () => {
     return (
         <div className="overflow-x-hidden bg-white">
             {/* Hero Section */}
-            <section className="relative min-h-[90vh] flex items-center pt-20 pb-32 px-6">
+            <section className="relative min-h-[90vh] flex items-center pt-10 pb-32 px-6">
                 <Hero3D />
                 <div className="max-w-7xl mx-auto w-full">
                     <motion.div

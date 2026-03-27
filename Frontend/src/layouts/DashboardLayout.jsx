@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '@/hooks/useAuth';
 import {
     LayoutDashboard,
     Package,
@@ -17,7 +17,7 @@ import {
     Sparkles
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '../utils/cn';
+import { cn } from '@/utils/cn';
 
 const SidebarItem = ({ icon: Icon, label, path, active }) => (
     <Link

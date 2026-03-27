@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.domains.staff.models import EmployeeProfile, Attendance, Transaction
-from app.domains.users.models import User
+from app.modules.staff.models import EmployeeProfile, Attendance, Transaction
+from app.modules.users.models import User
 from datetime import date
 from sqlalchemy import extract
 

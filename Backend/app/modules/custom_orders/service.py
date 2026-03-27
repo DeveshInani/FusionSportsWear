@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from app.domains.custom_orders import repository as order_repo
-from app.domains.custom_orders.schemas import CustomOrderCreate, CustomOrderUpdateStatus
+from app.modules.custom_orders import repository as order_repo
+from app.modules.custom_orders.schemas import CustomOrderCreate, CustomOrderUpdateStatus
 
 def submit_custom_order(db: Session, user_id: int, order_data: CustomOrderCreate):
     return order_repo.create_custom_order(db, user_id, order_data.model_dump())

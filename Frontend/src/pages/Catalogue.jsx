@@ -2,8 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, ChevronRight, Share2, Info, ShoppingBag, ShieldCheck, Palette } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { SectionWrapper } from '../components/SectionWrapper';
-import { cn } from '../utils/cn';
+import { SectionWrapper } from '@/components/common/SectionWrapper';
+import { cn } from '@/utils/cn';
 
 const categories = ['All', 'T-Shirts', 'Shirts', 'Pants', 'Tracks', 'Jerseys', 'Hoodies', 'Sports Wear'];
 
@@ -75,9 +75,9 @@ const ProductCard = ({ product, onEnquire }) => {
     );
 };
 
-import api from '../utils/api';
-import { useAuth } from '../hooks/useAuth';
-import { Modal } from '../components/Modal';
+import api from '@/services/api';
+import { useAuth } from '@/hooks/useAuth';
+import { Modal } from '@/components/common/Modal';
 
 export const Catalogue = () => {
     const { user } = useAuth();
@@ -197,7 +197,7 @@ export const Catalogue = () => {
     }, [products, searchQuery]);
 
     return (
-        <div className="pt-32 pb-24 px-6 min-h-screen bg-gray-50/50">
+        <div className="pt-16 pb-24 px-6 min-h-screen bg-gray-50/50">
             <div className="max-w-7xl mx-auto">
                 {/* Modern Header */}
                 <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
