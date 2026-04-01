@@ -1,67 +1,53 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Canvas as FabricCanvas, Path, IText, FabricImage, Shadow, Rect } from 'fabric';
-import { Canvas as ThreeCanvas, useFrame, useLoader } from '@react-three/fiber';
-import { OrbitControls, useGLTF, Stage, PresentationControls, ContactShadows, Decal, useTexture } from '@react-three/drei';
+import { Canvas as ThreeCanvas } from '@react-three/fiber';
+import { OrbitControls, useGLTF, Stage, Decal } from '@react-three/drei';
 import * as THREE from 'three';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+    Upload, Download, ShoppingBag, Layout, Type as TypeIcon, 
+    Palette, Layers, Save, Trash2, Undo2, Redo2, Box, 
+    Maximize2, Grid3X3, Sliders, ChevronRight, X, Info,
+    Eye, MousePointer2, Plus, Zap, Cpu
+} from 'lucide-react';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { Upload, Download, ShoppingBag, Layout, Type as TypeIcon, Palette, Layers, Save, Trash2, Undo2, Redo2, Box } from 'lucide-react';
 import api from '@/services/api';
 import { useNavigate } from 'react-router-dom';
 
 const GARMENT_TYPES = [
-    { id: 'tshirt', name: 'T-Shirt', icon: '👕' },
-    { id: 'hoodie', name: 'Hoodie', icon: '🧥' },
-    { id: 'pants', name: 'Pants', icon: '👖' },
-    { id: 'shorts', name: 'Shorts', icon: '🩳' }
+    { id: 'tshirt', name: 'T-Shirt', icon: '👕', multiplier: 1 },
+    { id: 'hoodie', name: 'Hoodie', icon: '🧥', multiplier: 1.1 },
+    { id: 'pants', name: 'Pants', icon: '👖', multiplier: 0.9 },
 ];
 
 const COLORS = [
-    '#FFFFFF', '#000000', '#FF0000', '#0000FF', '#00FF00', '#FFFF00', '#FF00FF', '#00FFFF',
-    '#C0C0C0', '#808080', '#F43F5E', '#8B5CF6', '#10B981', '#F59E0B', '#3B82F6', '#6366F1'
+    '#FFFFFF', '#000000', '#EF4444', '#0EA5E9', '#10B981', '#F59E0B', '#8B5CF6', '#64748B'
 ];
 
 const MODELS = {
     tshirt: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb',
-    hoodie: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb', // Fallback for demo
-    pants: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb', // Fallback for demo
-    shorts: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb' // Fallback for demo
+    hoodie: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb',
+    pants: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb',
 };
 
 const Garment3D = ({ modelUrl, textures, color }) => {
     const { scene } = useGLTF(modelUrl);
-
-    // Find the main mesh
-    let mesh = null;
-    scene.traverse((child) => {
-        if (child.isMesh && !mesh) mesh = child;
-    });
+    const mesh = useMemo(() => {
+        let m = null;
+        scene.traverse((c) => { if (c.isMesh && !m) m = c; });
+        return m;
+    }, [scene]);
 
     if (!mesh) return null;
 
     return (
-        <group dispose={null} scale={2.5} rotation={[0, 0, 0]} position={[0, -0.5, 0]}>
-            <mesh
-                geometry={mesh.geometry}
-                material={mesh.material}
-                material-color={color}
-            >
+        <group dispose={null} scale={2.5} position={[0, -0.5, 0]}>
+            <mesh geometry={mesh.geometry} material={mesh.material} material-color={color}>
                 {textures.front && (
-                    <Decal
-                        position={[0, 0.04, 0.15]}
-                        rotation={[0, 0, 0]}
-                        scale={0.25}
-                        map={textures.front}
-                        depthTest={true}
-                    />
+                    <Decal position={[0, 0.04, 0.15]} rotation={[0, 0, 0]} scale={0.25} map={textures.front} />
                 )}
                 {textures.back && (
-                    <Decal
-                        position={[0, 0.04, -0.15]}
-                        rotation={[0, Math.PI, 0]}
-                        scale={0.25}
-                        map={textures.back}
-                        depthTest={true}
-                    />
+                    <Decal position={[0, 0.04, -0.15]} rotation={[0, Math.PI, 0]} scale={0.25} map={textures.back} />
                 )}
             </mesh>
         </group>
@@ -72,522 +58,344 @@ export const DesignStudio = () => {
     const [garment, setGarment] = useState('tshirt');
     const [color, setColor] = useState('#FFFFFF');
     const [view, setView] = useState('front');
-    const [viewStates, setViewStates] = useState({ front: null, back: null });
     const [show3D, setShow3D] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [message, setMessage] = useState({ type: '', text: '' });
-    const [error, setError] = useState(null);
+    const [activeTab, setActiveTab] = useState('apparel'); // apparel, design, layers
+    const [canvasDim, setCanvasDim] = useState({ w: 450, h: 540 });
     const [history, setHistory] = useState([]);
     const [historyStep, setHistoryStep] = useState(-1);
 
     const canvasRef = useRef(null);
     const fabricCanvas = useRef(null);
+    const containerRef = useRef(null);
     const [threeTexture, setThreeTexture] = useState({ front: null, back: null });
     const navigate = useNavigate();
 
-    // Undo/Redo logic
-    const saveHistory = () => {
-        if (!fabricCanvas.current) return;
-        const json = fabricCanvas.current.toJSON();
-        const newHistory = history.slice(0, historyStep + 1);
-        newHistory.push(json);
-        setHistory(newHistory);
-        setHistoryStep(newHistory.length - 1);
-        updateThreeTexture();
-    };
+    // 1. Responsive Canvas Logic
+    useEffect(() => {
+        const updateSize = () => {
+            if (containerRef.current) {
+                const width = Math.min(containerRef.current.clientWidth - 40, 500);
+                const height = width * 1.2;
+                setCanvasDim({ w: width, h: height });
+                if (fabricCanvas.current) {
+                    fabricCanvas.current.setDimensions({ width, height });
+                    fabricCanvas.current.renderAll();
+                }
+            }
+        };
 
-    const undo = () => {
-        if (historyStep > 0) {
-            const step = historyStep - 1;
-            fabricCanvas.current.loadFromJSON(history[step], () => {
-                fabricCanvas.current.renderAll();
-                setHistoryStep(step);
-                updateThreeTexture();
-            });
-        }
-    };
+        const canvas = new FabricCanvas(canvasRef.current, {
+            width: canvasDim.w,
+            height: canvasDim.h,
+            backgroundColor: 'transparent',
+            preserveObjectStacking: true,
+            selectionLineWidth: 1,
+            selectionColor: 'rgba(14, 165, 233, 0.1)'
+        });
 
-    const redo = () => {
-        if (historyStep < history.length - 1) {
-            const step = historyStep + 1;
-            fabricCanvas.current.loadFromJSON(history[step], () => {
-                fabricCanvas.current.renderAll();
-                setHistoryStep(step);
-                updateThreeTexture();
-            });
-        }
+        fabricCanvas.current = canvas;
+        updateSize();
+        window.addEventListener('resize', updateSize);
+
+        canvas.on('object:added', () => throttleSync());
+        canvas.on('object:modified', () => throttleSync());
+        canvas.on('object:removed', () => throttleSync());
+
+        updateGarmentBase(canvas);
+
+        return () => {
+            window.removeEventListener('resize', updateSize);
+            canvas.dispose();
+        };
+    }, []);
+
+    const throttleSync = (delay = 500) => {
+        if (window._syncTimeout) clearTimeout(window._syncTimeout);
+        window._syncTimeout = setTimeout(updateThreeTexture, delay);
     };
 
     const updateThreeTexture = () => {
         if (fabricCanvas.current) {
-            // Hide mockup background before exporting
-            const canvas = fabricCanvas.current;
-            const bg = canvas.backgroundImage;
-            canvas.backgroundImage = null;
-            canvas.renderAll();
-
-            const dataUrl = canvas.toDataURL({ format: 'png', quality: 1, multiplier: 2 });
-
-            // Restore mockup
-            canvas.backgroundImage = bg;
-            canvas.renderAll();
-
+            const dataUrl = fabricCanvas.current.toDataURL({ format: 'png', quality: 1, multiplier: 2 });
             const loader = new THREE.TextureLoader();
-            loader.load(dataUrl, (texture) => {
-                setThreeTexture(prev => ({ ...prev, [view]: texture }));
-            });
+            loader.load(dataUrl, (t) => setThreeTexture(prev => ({ ...prev, [view]: t })));
         }
     };
-
-    useEffect(() => {
-        let canvas = null;
-        const initCanvas = async () => {
-            try {
-                if (!canvasRef.current) return;
-
-                console.log("Initializing Fabric V7 Canvas...");
-                canvas = new FabricCanvas(canvasRef.current, {
-                    width: 500,
-                    height: 600,
-                    backgroundColor: '#ffffff',
-                    preserveObjectStacking: true
-                });
-
-                fabricCanvas.current = canvas;
-
-                canvas.on('object:added', saveHistory);
-                canvas.on('object:modified', saveHistory);
-                canvas.on('object:removed', saveHistory);
-
-                // Add a simple test object
-                try {
-                    const testText = new IText('Custom Wear', {
-                        left: 175,
-                        top: 250,
-                        fontSize: 24,
-                        fill: '#333',
-                        fontFamily: 'Montserrat'
-                    });
-                    canvas.add(testText);
-                } catch (e) {
-                    console.error("Failed to add test text:", e);
-                }
-
-                updateGarmentBase(canvas);
-                saveHistory();
-            } catch (err) {
-                console.error("Canvas Registry/Init Error:", err);
-                setError(`Canvas Error: ${err.message}`);
-            }
-        };
-
-        const timeoutId = setTimeout(initCanvas, 100); // Give DOM a moment
-
-        return () => {
-            clearTimeout(timeoutId);
-            if (canvas) {
-                console.log("Cleaning up canvas");
-                canvas.dispose();
-            }
-        };
-    }, []);
-
-    useEffect(() => {
-        if (fabricCanvas.current) {
-            updateGarmentBase(fabricCanvas.current);
-        }
-    }, [garment, color, view]);
-
-    useEffect(() => {
-        if (fabricCanvas.current) {
-            // Save current view state before switching
-            const currentJSON = fabricCanvas.current.toJSON();
-            setViewStates(prev => ({ ...prev, [view === 'front' ? 'back' : 'front']: currentJSON }));
-
-            // Load new view state
-            if (viewStates[view]) {
-                fabricCanvas.current.loadFromJSON(viewStates[view], () => {
-                    fabricCanvas.current.renderAll();
-                    updateGarmentBase(fabricCanvas.current);
-                    updateThreeTexture();
-                });
-            } else {
-                fabricCanvas.current.clear();
-                fabricCanvas.current.backgroundColor = '#ffffff';
-                updateGarmentBase(fabricCanvas.current);
-            }
-        }
-    }, [view]);
 
     const MOCKUPS = {
         tshirt: {
             front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-front.png',
             back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-back.png'
-        },
-        hoodie: {
-            front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/hoodie-front.png',
-            back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/hoodie-back.png'
-        },
-        pants: {
-            front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/pants-front.png',
-            back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/pants-back.png'
-        },
-        shorts: {
-            front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/shorts-front.png',
-            back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/shorts-back.png'
         }
     };
 
     const updateGarmentBase = (canvas) => {
         if (!canvas) return;
         const mockupUrl = MOCKUPS[garment]?.[view];
-
-        // Remove existing mockup and color layers
-        const layers = canvas.getObjects().filter(obj => obj.id === 'garment_mockup' || obj.id === 'color_overlay');
-        layers.forEach(obj => canvas.remove(obj));
+        canvas.getObjects().forEach(o => { if (o.id === 'mockup' || o.id === 'overlay') canvas.remove(o); });
 
         if (mockupUrl) {
             FabricImage.fromURL(mockupUrl, { crossOrigin: 'anonymous' }).then((img) => {
-                img.set({
-                    selectable: false,
-                    evented: false,
-                    id: 'garment_mockup'
-                });
+                img.set({ selectable: false, evented: false, id: 'mockup' });
                 img.scaleToWidth(canvas.width);
                 canvas.add(img);
                 canvas.sendToBack(img);
 
-                // Add color overlay with multiply blend
-                const overlay = new Path(img.path || "", { // This is tricky with images, easier to use a rect with globalCompositeOperation
-                    left: 0,
-                    top: 0,
-                    width: canvas.width,
-                    height: canvas.height,
-                    fill: color,
-                    globalCompositeOperation: 'multiply',
-                    selectable: false,
-                    evented: false,
-                    id: 'color_overlay',
-                    opacity: 0.8
-                });
-
-                // Better approach: use a Rect that covers the mockup area
                 const rect = new Rect({
-                    left: 0,
-                    top: 0,
-                    width: canvas.width,
-                    height: canvas.height,
-                    fill: color,
-                    globalCompositeOperation: 'multiply',
-                    selectable: false,
-                    evented: false,
-                    id: 'color_overlay'
+                    left: 0, top: 0, width: canvas.width, height: canvas.height,
+                    fill: color, globalCompositeOperation: 'multiply',
+                    selectable: false, evented: false, id: 'overlay', opacity: 0.9
                 });
                 canvas.add(rect);
                 canvas.sendToBack(rect);
-                canvas.sendToBack(img);
-
                 canvas.renderAll();
-            }).catch(() => {
-                drawGarmentPath(canvas);
             });
-        } else {
-            drawGarmentPath(canvas);
         }
     };
 
-    const drawGarmentPath = (canvas) => {
-        try {
-            const objects = canvas.getObjects().filter(obj => obj.id === 'garment_base');
-            objects.forEach(obj => canvas.remove(obj));
-
-            let pathStr = '';
-            if (garment === 'tshirt') {
-                pathStr = "M 150 100 L 350 100 L 350 200 L 450 200 L 450 350 L 350 350 L 350 550 L 150 550 L 150 350 L 50 350 L 50 200 L 150 200 Z";
-            } else if (garment === 'hoodie') {
-                pathStr = "M 150 100 L 200 50 L 300 50 L 350 100 L 350 200 L 450 200 L 450 350 L 350 350 L 350 550 L 150 550 L 150 350 L 50 350 L 50 200 L 150 200 Z";
-            } else if (garment === 'pants') {
-                pathStr = "M 150 50 L 350 50 L 350 550 L 260 550 L 250 300 L 240 550 L 150 550 Z";
-            } else if (garment === 'shorts') {
-                pathStr = "M 150 50 L 350 50 L 350 300 L 260 300 L 250 150 L 240 300 L 150 300 Z";
-            }
-
-            const base = new Path(pathStr, {
-                fill: color,
-                stroke: '#D1D5DB',
-                strokeWidth: 2,
-                id: 'garment_base',
-                selectable: false,
-                evented: false
-            });
-
-            canvas.add(base);
-            canvas.sendToBack(base);
-            canvas.renderAll();
-        } catch (e) {
-            console.error("Garment Update Error:", e);
-        }
-    };
+    useEffect(() => { if (fabricCanvas.current) updateGarmentBase(fabricCanvas.current); }, [garment, color, view]);
 
     const addText = () => {
-        try {
-            const text = new IText('Your Text', {
-                left: 200,
-                top: 250,
-                fontFamily: 'sans-serif',
-                fill: '#333',
-                fontSize: 24
-            });
-            fabricCanvas.current.add(text);
-            fabricCanvas.current.setActiveObject(text);
-        } catch (e) {
-            alert("Error adding text");
-        }
+        const text = new IText('TEXT HERE', {
+            left: canvasDim.w/2 - 50, top: canvasDim.h/2,
+            fontFamily: 'Inter', fill: '#000000', fontSize: 24, fontWeight: 'bold',
+            textAlign: 'center', shadow: new Shadow({ blur: 2, color: 'rgba(0,0,0,0.1)', offsetX: 2, offsetY: 2 })
+        });
+        fabricCanvas.current.add(text);
+        fabricCanvas.current.setActiveObject(text);
     };
 
-    const handleLogoUpload = (e) => {
+    const handleUpload = (e) => {
         const file = e.target.files[0];
         if (!file) return;
-
         const reader = new FileReader();
         reader.onload = (f) => {
-            const data = f.target.result;
-            FabricImage.fromURL(data).then((img) => {
-                img.scale(0.15);
-                img.set({
-                    left: 200,
-                    top: 200
-                });
+            FabricImage.fromURL(f.target.result).then(img => {
+                img.scaleToWidth(150);
+                img.set({ left: 100, top: 100 });
                 fabricCanvas.current.add(img);
                 fabricCanvas.current.setActiveObject(img);
-            }).catch(err => {
-                console.error("Image Load Error:", err);
-                alert("Failed to load image");
             });
         };
         reader.readAsDataURL(file);
     };
 
-    const deleteActive = () => {
-        const active = fabricCanvas.current.getActiveObject();
-        if (active) {
-            fabricCanvas.current.remove(active);
-            saveHistory();
-        }
-    };
-
-    const resetCanvas = () => {
-        if (window.confirm("Are you sure you want to reset this design?")) {
-            fabricCanvas.current.clear();
-            fabricCanvas.current.backgroundColor = '#ffffff';
-            updateGarmentBase(fabricCanvas.current);
-            saveHistory();
-        }
-    };
-
-    const exportDesign = () => {
-        const dataURL = fabricCanvas.current.toDataURL({ format: 'png', quality: 1 });
-        const link = document.createElement('a');
-        link.download = `fusion-design-${garment}.png`;
-        link.href = dataURL;
-        link.click();
-    };
-
-    const placeOrder = async () => {
+    const submitOrder = async () => {
         setIsLoading(true);
-        setMessage({ type: '', text: '' });
         try {
-            const dataURL = fabricCanvas.current.toDataURL({ format: 'png' });
-            await api.post('/custom-orders/', {
-                garment_type: garment,
-                garment_color: color,
-                design_image: dataURL,
-                notes: `Client design: ${garment} in ${color}`
-            });
-            setMessage({ type: 'success', text: 'Design submitted! Redirecting...' });
-            setTimeout(() => navigate('/dashboard/customer'), 2000);
-        } catch (err) {
-            setMessage({ type: 'error', text: 'Submission failed. Please try again.' });
-        } finally {
-            setIsLoading(false);
-        }
+            const data = fabricCanvas.current.toDataURL({ format: 'png' });
+            await api.post('/custom-orders/', { garment_type: garment, garment_color: color, design_image: data });
+            navigate('/dashboard/customer');
+        } catch (e) {
+            alert("Failed to submit design. Please try again.");
+        } finally { setIsLoading(false); }
     };
-
-    if (error) {
-        return (
-            <DashboardLayout title="Support Needed">
-                <div className="bg-red-50 p-12 rounded-[2.5rem] border border-red-100 text-center max-w-2xl mx-auto shadow-sm">
-                    <h2 className="text-2xl font-black text-red-700 font-heading mb-4">Initialization Failed</h2>
-                    <p className="text-red-500 font-medium mb-8 leading-relaxed">{error}</p>
-                    <button
-                        onClick={() => window.location.reload()}
-                        className="px-8 py-4 bg-red-600 text-white font-bold rounded-2xl shadow-lg hover:bg-red-700 transition-all"
-                    >
-                        Refresh Application
-                    </button>
-                </div>
-            </DashboardLayout>
-        );
-    }
 
     return (
-        <DashboardLayout title="Custom Design Hub">
-            <div className="grid lg:grid-cols-12 gap-8 mb-10">
-                {/* Tools Sidebar */}
-                <div className="lg:col-span-3 space-y-6">
-                    <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                            <Layout className="w-3 h-3" /> Select Apparel
-                        </label>
-                        <div className="grid grid-cols-2 gap-3">
-                            {GARMENT_TYPES.map(type => (
+        <DashboardLayout title="Design Studio">
+            <div className="flex flex-col lg:flex-row gap-8 h-[calc(100vh-12rem)] relative" ref={containerRef}>
+                {/* Design Controls */}
+                <div className="lg:w-80 flex flex-col gap-6 relative z-10">
+                    <div className="bg-white/80 backdrop-blur-3xl rounded-[2.5rem] border border-slate-100 p-8 shadow-2xl flex-grow overflow-y-auto">
+                        <div className="flex items-center gap-4 mb-10">
+                            <div className="p-3 bg-primary-blue rounded-xl text-white shadow-xl">
+                                <Sliders className="w-5 h-5" />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Design Settings</h3>
+                                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Customization</p>
+                            </div>
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="flex bg-slate-50 rounded-2xl p-1.5 mb-10 gap-1 border border-slate-100/50">
+                            {[
+                                { id: 'apparel', icon: Layout },
+                                { id: 'design', icon: TypeIcon },
+                                { id: 'layers', icon: Layers }
+                            ].map(tab => (
                                 <button
-                                    key={type.id}
-                                    onClick={() => setGarment(type.id)}
-                                    className={`p-4 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all ${garment === type.id ? 'bg-primary-blue text-white shadow-xl scale-105' : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
-                                        }`}
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id)}
+                                    className={`flex-1 py-3 rounded-xl flex items-center justify-center transition-all ${activeTab === tab.id ? 'bg-white text-primary-blue shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
                                 >
-                                    <span className="text-2xl">{type.icon}</span>
-                                    <span className="text-[9px] font-black uppercase tracking-widest">{type.name}</span>
+                                    <tab.icon className="w-4 h-4" />
                                 </button>
                             ))}
                         </div>
+
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={activeTab}
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 10 }}
+                                className="space-y-8"
+                            >
+                                {activeTab === 'apparel' && (
+                                    <>
+                                        <div>
+                                            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-5">Apparel Type</h4>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                {GARMENT_TYPES.map(g => (
+                                                    <button
+                                                        key={g.id} onClick={() => setGarment(g.id)}
+                                                        className={`p-4 rounded-2xl border transition-all ${garment === g.id ? 'bg-primary-blue text-white border-primary-blue shadow-lg scale-[1.02]' : 'bg-slate-50 text-slate-400 border-slate-100'}`}
+                                                    >
+                                                        <span className="text-2xl block mb-2">{g.icon}</span>
+                                                        <span className="text-[9px] font-black uppercase tracking-widest">{g.name}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-5">Select Color</h4>
+                                            <div className="flex flex-wrap gap-2.5">
+                                                {COLORS.map(c => (
+                                                    <button
+                                                        key={c} onClick={() => setColor(c)}
+                                                        className={`w-10 h-10 rounded-xl border-2 transition-all ${color === c ? 'border-accent-red scale-110 shadow-lg' : 'border-transparent'}`}
+                                                        style={{ backgroundColor: c }}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+
+                                {activeTab === 'design' && (
+                                    <>
+                                        <div className="space-y-4">
+                                            <button onClick={addText} className="w-full flex items-center justify-between p-5 bg-slate-900 text-white rounded-[1.5rem] hover:bg-primary-blue transition-all group overflow-hidden relative shadow-xl shadow-slate-900/10">
+                                                <div className="flex items-center gap-4 relative z-10">
+                                                    <Plus className="w-4 h-4" />
+                                                    <span className="text-[10px] font-black uppercase tracking-widest">Add Text</span>
+                                                </div>
+                                                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                            </button>
+                                            <label className="w-full flex items-center justify-between p-5 bg-white border border-slate-200 text-slate-900 rounded-[1.5rem] hover:border-primary-blue hover:text-primary-blue transition-all group cursor-pointer shadow-lg shadow-slate-100">
+                                                <div className="flex items-center gap-4">
+                                                    <Upload className="w-4 h-4" />
+                                                    <span className="text-[10px] font-black uppercase tracking-widest">Upload Image</span>
+                                                </div>
+                                                <input type="file" className="hidden" accept="image/*" onChange={handleUpload} />
+                                                <Plus className="w-4 h-4 opacity-30 group-hover:opacity-100" />
+                                            </label>
+                                        </div>
+                                    </>
+                                )}
+
+                                {activeTab === 'layers' && (
+                                    <div className="space-y-3">
+                                        <div className="text-center py-10">
+                                            <Layers className="w-8 h-8 text-slate-100 mx-auto mb-4" />
+                                            <p className="text-[9px] font-black uppercase tracking-widest text-slate-300">Layers & Elements</p>
+                                        </div>
+                                    </div>
+                                )}
+                            </motion.div>
+                        </AnimatePresence>
                     </div>
 
-                    <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
-                        <div className="flex justify-between items-center mb-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
-                                <Palette className="w-3 h-3" /> Color Palette
-                            </label>
-                            <input
-                                type="color"
-                                value={color}
-                                onChange={(e) => setColor(e.target.value)}
-                                className="w-8 h-8 rounded-full border-none cursor-pointer overflow-hidden shadow-inner"
-                            />
-                        </div>
-                        <div className="grid grid-cols-4 gap-2">
-                            {COLORS.map(c => (
-                                <button
-                                    key={c}
-                                    onClick={() => setColor(c)}
-                                    className={`w-10 h-10 rounded-xl border-2 transition-all ${color === c ? 'border-accent-red scale-110' : 'border-transparent'
-                                        }`}
-                                    style={{ backgroundColor: c }}
-                                />
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                            <Undo2 className="w-3 h-3" /> History Controls
-                        </label>
-                        <div className="flex gap-2">
-                            <button onClick={undo} disabled={historyStep <= 0} className="flex-1 p-4 bg-slate-50 text-slate-600 rounded-xl flex items-center justify-center gap-2 hover:bg-slate-100 disabled:opacity-50 transition-all border border-slate-100 shadow-sm">
-                                <Undo2 className="w-4 h-4" /> Undo
-                            </button>
-                            <button onClick={redo} disabled={historyStep >= history.length - 1} className="flex-1 p-4 bg-slate-50 text-slate-600 rounded-xl flex items-center justify-center gap-2 hover:bg-slate-100 disabled:opacity-50 transition-all border border-slate-100 shadow-sm">
-                                <Redo2 className="w-4 h-4" /> Redo
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                            <Layers className="w-3 h-3" /> Creative Assets
-                        </label>
-                        <div className="space-y-3">
-                            <button onClick={addText} className="w-full p-4 bg-slate-50 text-primary-blue text-xs font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-2 hover:bg-primary-blue hover:text-white transition-all border border-slate-100 shadow-sm">
-                                <TypeIcon className="w-4 h-4" /> Add Text
-                            </button>
-                            <label className="w-full p-4 bg-slate-50 text-accent-red text-xs font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-2 hover:bg-accent-red hover:text-white transition-all cursor-pointer border border-slate-100 shadow-sm">
-                                <Upload className="w-4 h-4" /> Upload Logo
-                                <input type="file" className="hidden" accept="image/*" onChange={handleLogoUpload} />
-                            </label>
-                            <button onClick={resetCanvas} className="w-full p-4 bg-red-50 text-red-600 text-xs font-black uppercase tracking-widest rounded-xl flex items-center justify-center gap-2 hover:bg-red-600 hover:text-white transition-all border border-red-100 shadow-sm">
-                                <Trash2 className="w-4 h-4" /> Clear All
-                            </button>
-                        </div>
-                    </div>
+                    <button
+                        onClick={submitOrder}
+                        disabled={isLoading}
+                        className="w-full py-6 bg-accent-red text-white font-black uppercase text-[11px] tracking-[0.3em] rounded-[1.8rem] shadow-2xl shadow-accent-red/30 hover:bg-slate-900 transition-all flex items-center justify-center gap-4 group"
+                    >
+                        {isLoading ? 'Processing...' : 'Order Custom Design'} 
+                        <Zap className="w-4 h-4 group-hover:scale-125 transition-transform" />
+                    </button>
                 </div>
 
-                {/* Main Studio View */}
-                <div className="lg:col-span-6 flex flex-col items-center">
-                    <div className="w-full bg-white p-6 md:p-10 rounded-[3rem] border border-gray-100 shadow-2xl relative overflow-hidden mb-6 ring-1 ring-gray-50 flex flex-col items-center">
-                        <div className="w-full h-[500px] flex items-center justify-center">
-                            {show3D ? (
-                                <div className="w-full h-full cursor-grab active:cursor-grabbing">
-                                    <ThreeCanvas camera={{ position: [0, 0, 10], fov: 25 }}>
-                                        <ambientLight intensity={0.5} />
-                                        <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} />
-                                        <pointLight position={[-10, -10, -10]} />
-                                        <React.Suspense fallback={null}>
-                                            <Stage environment="city" intensity={0.6}>
-                                                <Garment3D modelUrl={MODELS[garment]} textures={threeTexture} color={color} />
-                                            </Stage>
-                                        </React.Suspense>
-                                        <OrbitControls makeDefault minPolarAngle={Math.PI / 2.5} maxPolarAngle={Math.PI / 1.5} />
-                                    </ThreeCanvas>
-                                </div>
-                            ) : (
-                                <canvas ref={canvasRef} className="max-w-full h-auto drop-shadow-2xl" />
-                            )}
-                        </div>
-                    </div>
-
-                    <div className="flex gap-4 p-2 bg-white rounded-2xl shadow-sm border border-gray-50">
-                        <button
-                            onClick={() => setShow3D(!show3D)}
-                            className={`px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all flex items-center gap-2 ${show3D ? 'bg-accent-red text-white' : 'bg-primary-blue text-white hover:scale-105'
-                                }`}
-                        >
-                            <Box className="w-4 h-4" />
-                            {show3D ? 'Switch to 2D Editor' : 'View in 3D Live'}
-                        </button>
-                        {!show3D && ['front', 'back'].map(v => (
+                {/* Design Canvas */}
+                <div className="flex-grow relative flex items-center justify-center bg-slate-50/50 rounded-[4rem] border border-slate-100/50 p-6 md:p-12 overflow-hidden shadow-inner">
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.03),transparent)]" />
+                    
+                    {/* View Controls */}
+                    <div className="absolute top-10 flex gap-1.5 p-1.5 bg-white/50 backdrop-blur-xl rounded-2xl border border-white/80 shadow-2xl z-20">
+                        {['front', 'back'].map(v => (
                             <button
-                                key={v}
-                                onClick={() => setView(v)}
-                                className={`px-8 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ${view === v ? 'bg-primary-blue text-white' : 'bg-transparent text-slate-400 hover:text-primary-blue'
-                                    }`}
+                                key={v} onClick={() => setView(v)}
+                                className={`px-6 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${view === v ? 'bg-primary-blue text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}
                             >
-                                {v} View
-
+                                {v.charAt(0).toUpperCase() + v.slice(1)} View
                             </button>
                         ))}
                     </div>
+
+                    {/* Canvas Center */}
+                    <div className="relative z-10 transition-all duration-700 hover:scale-[1.01]">
+                        <div className={`hidden lg:flex absolute inset-0 rounded-[3rem] border-2 border-primary-blue/5 pointer-events-none scale-105 ${show3D ? 'opacity-0' : 'opacity-100'}`} />
+                        <AnimatePresence mode="wait">
+                            {show3D ? (
+                                <motion.div key="3d" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="w-full h-full min-w-[300px] min-h-[400px]">
+                                    <ThreeCanvas camera={{ position: [0, 0, 10], fov: 25 }}>
+                                        <ambientLight intensity={0.5} />
+                                        <Stage environment="city" intensity={0.6}>
+                                            <Garment3D modelUrl={MODELS[garment]} textures={threeTexture} color={color} />
+                                        </Stage>
+                                        <OrbitControls makeDefault minPolarAngle={Math.PI / 2.5} maxPolarAngle={Math.PI / 1.5} />
+                                    </ThreeCanvas>
+                                </motion.div>
+                            ) : (
+                                <motion.div key="2d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative">
+                                    <canvas ref={canvasRef} className="drop-shadow-[0_40px_80px_rgba(0,0,0,0.15)] rounded-[2rem]" />
+                                    <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-white px-6 py-2 rounded-full border border-slate-100 text-[8px] font-black uppercase tracking-[0.4em] text-slate-300">
+                                        Live Editor
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Quick Tools */}
+                    <div className="absolute right-10 bottom-10 flex flex-col gap-4 z-20">
+                        <button
+                            onClick={() => setShow3D(!show3D)}
+                            className="w-16 h-16 bg-slate-900 text-white rounded-3xl flex flex-col items-center justify-center gap-1.5 shadow-2xl hover:bg-primary-blue hover:-translate-y-2 transition-all group"
+                        >
+                            {show3D ? <MousePointer2 className="w-6 h-6" /> : <Box className="w-6 h-6 group-hover:rotate-12 transition-transform" /> }
+                            <span className="text-[7px] font-black uppercase tracking-widest">{show3D ? 'Edit 2D' : 'View 3D'}</span>
+                        </button>
+                    </div>
                 </div>
 
-                {/* Review & Order */}
-                <div className="lg:col-span-3 h-full">
-                    <div className="bg-primary-blue rounded-[2rem] p-10 text-white h-full flex flex-col justify-between shadow-2xl border border-white/5 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-accent-red/20 blur-[80px] -mr-16 -mt-16" />
-                        <div>
-                            <span className="text-accent-red text-[10px] font-black uppercase tracking-[0.3em] mb-4 block">Finalize Project</span>
-                            <h3 className="font-bold font-heading text-2xl mb-4 text-white">Review Design</h3>
-                            <p className="text-gray-400 text-xs font-medium leading-relaxed mb-6">
-                                Standard production lead time: 12-14 business days after digital approval.
-                            </p>
+                {/* Design Info */}
+                <div className="hidden xl:flex lg:w-72 flex-col gap-6 relative z-10">
+                    <div className="bg-white/80 backdrop-blur-3xl rounded-[2.5rem] border border-slate-100 p-8 shadow-2xl space-y-8">
+                        <div className="flex items-center gap-4">
+                            <Cpu className="text-primary-blue w-5 h-5" />
+                            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-900">Technical Info</h3>
+                        </div>
+                        
+                        <div className="space-y-6">
+                            <div className="flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Resolution</span>
+                                <span className="text-[10px] font-black text-primary-blue">High Quality</span>
+                            </div>
+                            <div className="flex justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-100/50">
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Render</span>
+                                <span className="text-[10px] font-black text-accent-red">3D Enabled</span>
+                            </div>
                         </div>
 
-                        <div className="space-y-4 pt-10 border-t border-white/5">
-                            {message.text && (
-                                <div className={`p-4 rounded-2xl text-[10px] font-black uppercase tracking-widest text-center ${message.type === 'success' ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}>
-                                    {message.text}
-                                </div>
-                            )}
+                        <div className="pt-6 border-t border-slate-50">
+                            <div className="flex items-start gap-4 p-5 bg-primary-blue/5 rounded-[1.5rem] border border-primary-blue/10">
+                                <Info className="w-4 h-4 text-primary-blue shrink-0 mt-0.5" />
+                                <p className="text-[9px] text-slate-500 font-medium leading-relaxed">
+                                    Full HD design previews for high-performance manufacturing quality.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
 
-                            <button onClick={exportDesign} className="w-full py-4 bg-white/5 border border-white/10 text-white text-xs font-bold rounded-2xl flex items-center justify-center gap-3 hover:bg-white/10 transition-all">
-                                <Download className="w-5 h-5" /> Save Mockup
-                            </button>
-                            <button
-                                onClick={placeOrder}
-                                disabled={isLoading}
-                                className="w-full py-5 bg-accent-red text-white font-black text-xs uppercase tracking-[0.2em] rounded-3xl flex items-center justify-center gap-3 hover:bg-white hover:text-primary-blue shadow-2xl shadow-accent-red/30 transition-all disabled:opacity-50"
-                            >
-                                <ShoppingBag className="w-6 h-6" /> {isLoading ? 'Processing...' : 'Request Production'}
-                            </button>
+                    <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-primary-blue/20 blur-[60px] rounded-full -mr-16 -mt-16 group-hover:bg-primary-blue/30 transition-all" />
+                        <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-primary-blue mb-4">Save Status</h4>
+                        <div className="flex items-center gap-4 cursor-help">
+                            <Save className="w-5 h-5 text-white/50" />
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Project Saved</span>
                         </div>
                     </div>
                 </div>

@@ -11,27 +11,30 @@ import {
     Zap, 
     Quote, 
     CheckCircle2, 
-    Building2 
+    Building2,
+    Globe,
+    Cpu
 } from 'lucide-react';
 import { SectionWrapper } from '@/components/common/SectionWrapper';
 
-const InfoCard = ({ icon: Icon, title, text, items }) => (
+const InfoCard = ({ icon: Icon, title, text, items, delay = 0 }) => (
     <motion.div 
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay }}
         viewport={{ once: true }}
-        className="p-10 bg-white rounded-3xl border border-slate-100 hover:shadow-xl transition-all duration-500 group relative overflow-hidden"
+        className="p-12 bg-white rounded-[3rem] border border-slate-100 hover:shadow-[0_20px_60px_rgba(14,165,233,0.1)] hover:border-primary-blue/20 transition-all duration-700 group relative overflow-hidden"
     >
-        <div className="absolute top-0 left-0 w-1 h-0 bg-accent-red group-hover:h-full transition-all duration-500" />
-        <div className="w-16 h-16 bg-slate-50 text-primary-blue rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary-blue group-hover:text-white transition-all duration-500 shadow-inner">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-primary-blue/5 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
+        <div className="w-16 h-16 bg-slate-50 text-primary-blue rounded-2xl flex items-center justify-center mb-10 group-hover:bg-primary-blue group-hover:text-white transition-all duration-500 shadow-inner">
             <Icon className="w-8 h-8" />
         </div>
-        <h3 className="text-2xl font-black font-heading text-primary-blue mb-4 tracking-tight uppercase">{title}</h3>
-        {text && <p className="text-slate-600 leading-relaxed font-medium mb-4">{text}</p>}
+        <h3 className="text-xl font-black font-heading text-slate-900 mb-6 tracking-tighter uppercase">{title}</h3>
+        {text && <p className="text-slate-500 leading-relaxed font-medium mb-8">{text}</p>}
         {items && (
-            <ul className="space-y-3">
+            <ul className="space-y-4">
                 {items.map((item, idx) => (
-                    <li key={idx} className="flex items-center gap-3 text-slate-500 text-sm font-bold uppercase tracking-tight">
+                    <li key={idx} className="flex items-center gap-4 text-slate-400 text-[10px] font-black uppercase tracking-widest">
                         <CheckCircle2 className="w-4 h-4 text-accent-red shrink-0" />
                         {item}
                     </li>
@@ -43,156 +46,180 @@ const InfoCard = ({ icon: Icon, title, text, items }) => (
 
 export const About = () => {
     return (
-        <div className="pt-16 pb-24 px-6 bg-white overflow-hidden">
+        <div className="pt-32 pb-24 px-6 bg-white selection:bg-primary-blue/10">
             <div className="max-w-7xl mx-auto">
-                {/* Intro: Who We Are */}
-                <div className="grid lg:grid-cols-2 gap-20 items-center mb-32">
-                    <SectionWrapper>
-                        <span className="inline-flex items-center gap-2 px-4 py-2 bg-accent-red/10 text-accent-red text-[10px] font-black tracking-[0.3em] uppercase rounded-lg mb-8 border border-accent-red/20 shadow-sm">
-                            <div className="w-1.5 h-1.5 bg-accent-red rounded-full animate-pulse" />
-                            Who We Are
-                        </span>
-                        <h1 className="text-5xl md:text-7xl font-black font-heading text-primary-blue mb-10 leading-[0.95] tracking-tighter">
-                            Fusion <br />
-                            <span className="text-transparent bg-clip-text bg-linear-to-r from-accent-red to-red-500">Sportswear & Uniforms.</span>
+                {/* Introduction */}
+                <div className="grid lg:grid-cols-2 gap-24 items-center mb-40">
+                    <motion.div
+                        initial={{ opacity: 0, x: -30 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                    >
+                        <div className="flex items-center gap-3 mb-8">
+                            <span className="w-12 h-1 bg-primary-blue rounded-full" />
+                            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-primary-blue">Our Identity</span>
+                        </div>
+                        <h1 className="text-6xl md:text-8xl font-black text-slate-900 mb-12 leading-[0.85] tracking-tighter uppercase">
+                            Integrated <br />
+                            <span className="text-primary-blue">Manufacturing</span> Facility.
                         </h1>
-                        <p className="text-gray-600 text-lg leading-relaxed mb-8 border-l-4 border-accent-red pl-6 font-medium">
-                            Fusion Sportswear & Uniforms is a concept-based store offering complete ready-made and customized uniform solutions under one roof. We cater to schools, corporates, and sports organizations with high-quality apparel.
+                        <p className="text-xl text-slate-500 leading-relaxed mb-12 border-l-4 border-accent-red pl-8 font-medium">
+                            Fusion Sports Wear Pvt Ltd is a trusted manufacturing partner for leading institutions and sports organizations. We provide high-quality apparel solutions through 100% in-house production.
                         </p>
-                    </SectionWrapper>
-                    <div className="relative">
-                        <div className="absolute inset-0 bg-primary-blue rounded-[3rem] rotate-3 -z-10" />
+                    </motion.div>
+                    <div className="relative group">
+                        <div className="absolute -inset-4 bg-primary-blue/10 rounded-[4rem] group-hover:-inset-2 transition-all duration-700" />
                         <img
-                            src="https://images.unsplash.com/photo-1558444479-c84825d2ea40?auto=format&fit=crop&q=80&w=1000"
-                            alt="Manufacturing"
-                            className="rounded-[3rem] shadow-2xl w-full aspect-square object-cover"
+                            src="https://images.unsplash.com/photo-1558444479-c84825d2ea40?auto=format&fit=crop&q=80&w=1200"
+                            alt="Manufacturing Facility"
+                            className="rounded-[3.5rem] shadow-2xl w-full aspect-square object-cover relative z-10"
                         />
-                        <div className="absolute -bottom-6 -right-6 bg-white p-8 rounded-3xl shadow-2xl border border-slate-100 hidden md:block">
-                            <Quote className="text-accent-red w-10 h-10 mb-4 opacity-20" />
-                            <p className="text-primary-blue font-black font-heading text-xl italic leading-tight">Complete <br />Solutions under <br />one roof.</p>
+                        <div className="absolute -bottom-10 -right-10 bg-white p-12 rounded-[3rem] shadow-2xl border border-slate-50 z-20 hidden md:block">
+                            <Quote className="text-accent-red w-12 h-12 mb-6 opacity-20" />
+                            <p className="text-slate-900 font-black font-heading text-2xl tracking-tighter leading-none">Complete <br />End-to-End <br />Production Hub.</p>
                         </div>
                     </div>
                 </div>
 
-                {/* Our Strength */}
-                <SectionWrapper className="mb-32">
-                    <div className="text-center max-w-2xl mx-auto mb-20">
-                        <h2 className="text-3xl md:text-5xl font-black font-heading text-primary-blue mb-6 tracking-tighter uppercase">Our Strength</h2>
-                        <p className="text-gray-500 font-medium">We are a fully integrated unit equipped with advanced technology to maintain strict quality control and ensure timely delivery.</p>
+                {/* Our Capacities */}
+                <SectionWrapper className="mb-40">
+                    <div className="text-center max-w-3xl mx-auto mb-24">
+                        <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-10 tracking-tighter uppercase leading-none">
+                            Production <span className="text-primary-blue">Capacity</span>
+                        </h2>
+                        <p className="text-slate-500 font-black uppercase text-[10px] tracking-[0.4em]">Our Facilities</p>
                     </div>
-                    <div className="grid md:grid-cols-3 gap-8">
+                    <div className="grid md:grid-cols-3 gap-12">
                         <InfoCard
                             icon={Scissors}
-                            title="Advanced Stitching"
-                            text="High-precision industrial stitching machinery ensuring durable and resilient seams for every garment."
+                            title="Precision Stitching"
+                            text="High-capacity stitching units utilizing modern industrial sewing technology for consistent quality production."
+                            delay={0.1}
                         />
                         <InfoCard
-                            icon={Factory}
-                            title="Embroidery Facilities"
-                            text="State-of-the-art embroidery units for high-detail logo placement and decorative brand elements."
+                            icon={Cpu}
+                            title="Embroidery Unit"
+                            text="Automated embroidery systems for high-resolution logo and brand embroidery."
+                            delay={0.2}
                         />
                         <InfoCard
                             icon={Printer}
-                            title="Printing Capabilities"
-                            text="Advanced textile printing technology for vibrant, long-lasting colors and complex graphic designs."
+                            title="Sublimation Printing"
+                            text="Advanced printing technology ensuring vibrant, long-lasting colors and detailed designs."
+                            delay={0.3}
                         />
                     </div>
                 </SectionWrapper>
 
                 {/* Vision & Mission */}
-                <div className="grid md:grid-cols-2 gap-12 mb-32">
+                <div className="grid md:grid-cols-2 gap-12 mb-40">
                     <motion.div 
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="bg-primary-blue p-16 rounded-[4rem] text-white overflow-hidden relative shadow-2xl"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        className="bg-slate-900 p-20 rounded-[5rem] text-white overflow-hidden relative shadow-2xl group border border-white/5"
                     >
-                        <Target className="absolute -top-10 -right-10 w-48 h-48 text-white/5 rotate-12" />
-                        <h2 className="text-3xl font-black font-heading mb-8 flex items-center gap-4 tracking-tight text-white uppercase">
-                            <Target className="text-accent-red" /> Our Vision
-                        </h2>
-                        <p className="text-slate-300 text-xl leading-relaxed font-semibold">
-                            To become a trusted and leading provider of uniforms and customized apparel across schools and organizations.
-                        </p>
+                        <div className="absolute -top-10 -right-10 w-64 h-64 bg-primary-blue/10 blur-[100px] rounded-full group-hover:bg-primary-blue/20 transition-all duration-1000" />
+                        <div className="relative z-10 h-full flex flex-col items-start">
+                            <Target className="text-primary-blue w-12 h-12 mb-10" /> 
+                            <h2 className="text-4xl font-black mb-10 tracking-tighter uppercase text-white leading-none">
+                                Our Vision
+                            </h2>
+                            <p className="text-slate-400 text-xl leading-relaxed border-l-4 border-primary-blue pl-8">
+                                To be the leading B2B manufacturer for school and corporate uniforms through precision and modern technology.
+                            </p>
+                        </div>
                     </motion.div>
                     <motion.div 
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="bg-accent-red p-16 rounded-[4rem] text-white overflow-hidden relative shadow-2xl"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.2 }}
+                        className="bg-primary-blue p-20 rounded-[5rem] text-white overflow-hidden relative shadow-2xl group border border-white/5"
                     >
-                        <Zap className="absolute -top-10 -right-10 w-48 h-48 text-white/5 -rotate-12" />
-                        <h2 className="text-3xl font-black font-heading mb-8 flex items-center gap-4 tracking-tight text-white uppercase">
-                            <Zap className="text-white" /> Our Mission
-                        </h2>
-                        <p className="text-red-50/90 text-xl leading-relaxed font-semibold">
-                            To deliver premium quality uniforms and sportswear that combine comfort, durability, and style.
-                        </p>
+                        <div className="absolute -top-10 -right-10 w-64 h-64 bg-white/10 blur-[100px] rounded-full group-hover:bg-white/20 transition-all duration-1000" />
+                        <div className="relative z-10 h-full flex flex-col items-start">
+                            <Zap className="text-white w-12 h-12 mb-10 animate-pulse" /> 
+                            <h2 className="text-4xl font-black mb-10 tracking-tighter uppercase text-white leading-none">
+                                Our Mission
+                            </h2>
+                            <p className="text-white/80 text-xl leading-relaxed border-l-4 border-white/30 pl-8">
+                                Creating high-quality apparel that ensures comfort, durability, and a professional brand image for our clients.
+                            </p>
+                        </div>
                     </motion.div>
                 </div>
 
-                {/* Our Associations */}
-                <SectionWrapper className="mb-32 bg-slate-50 py-24 px-12 rounded-[5rem]">
-                    <div className="grid lg:grid-cols-2 gap-16 items-center">
+                {/* Our Partners */}
+                <SectionWrapper className="mb-40 bg-slate-50 py-32 px-12 md:px-24 rounded-[6rem] relative overflow-hidden">
+                    <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_10%_20%,rgba(14,165,233,0.05),transparent)]" />
+                    <div className="grid lg:grid-cols-2 gap-24 items-center relative z-10">
                         <div>
-                            <h2 className="text-4xl md:text-5xl font-black font-heading text-primary-blue mb-8 tracking-tighter uppercase">Our Associations</h2>
-                            <p className="text-slate-600 text-lg leading-relaxed font-medium mb-10">
-                                We take pride in our long-standing relationships with industry-leading brands and premium fabric manufacturers.
+                            <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-10 tracking-tighter uppercase leading-none">
+                                Our <span className="text-primary-blue">Partners</span>
+                            </h2>
+                            <p className="text-slate-500 text-lg leading-relaxed font-medium mb-12">
+                                We maintain strong partnerships with leading fabric suppliers and institutional brands.
                             </p>
-                            <div className="flex flex-wrap gap-4">
-                                {["S Kumar’s", "Mafatal", "Wocky Tocky"].map((brand, i) => (
-                                    <span key={i} className="px-8 py-4 bg-white rounded-2xl border border-slate-200 text-primary-blue font-black uppercase tracking-widest text-xs shadow-sm">
+                            <div className="flex flex-wrap gap-6">
+                                {["S Kumar’s", "Mafatlal", "Wocky Tocky"].map((brand, i) => (
+                                    <span key={i} className="px-10 py-5 bg-white rounded-2xl border border-slate-100 text-slate-900 font-black uppercase tracking-[0.2em] text-[10px] shadow-sm hover:scale-105 transition-transform">
                                         {brand}
                                     </span>
                                 ))}
                             </div>
                         </div>
-                        <div className="bg-white p-12 rounded-[3rem] shadow-xl border border-slate-100 flex items-center justify-center">
-                            <div className="text-center">
-                                <Handshake className="text-accent-red w-20 h-20 mx-auto mb-6" />
-                                <h4 className="text-2xl font-black text-primary-blue font-heading uppercase tracking-tight">Trusted Partners</h4>
-                                <p className="text-slate-400 mt-2 font-bold uppercase tracking-widest text-[10px]">Excellence through collaboration</p>
+                        <div className="bg-white p-16 rounded-[4rem] shadow-2xl border border-slate-100 flex items-center justify-center relative group">
+                            <div className="absolute inset-0 bg-primary-blue/5 scale-0 group-hover:scale-100 transition-transform duration-700 rounded-[3rem]" />
+                            <div className="text-center relative z-10">
+                                <Handshake className="text-primary-blue w-24 h-24 mx-auto mb-8" />
+                                <h4 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">Trusted Partner</h4>
+                                <p className="text-slate-400 mt-4 font-black uppercase tracking-[0.3em] text-[9px]">Excellence through collaboration</p>
                             </div>
                         </div>
                     </div>
                 </SectionWrapper>
 
                 {/* Our Services */}
-                <SectionWrapper className="mb-10">
-                    <div className="text-center max-w-2xl mx-auto mb-20">
-                        <h2 className="text-3xl md:text-5xl font-black font-heading text-primary-blue mb-6 tracking-tighter uppercase">Our Services</h2>
-                        <div className="w-24 h-2 bg-accent-red mx-auto rounded-full" />
+                <SectionWrapper className="mb-20">
+                    <div className="text-center max-w-3xl mx-auto mb-24">
+                        <h2 className="text-4xl md:text-6xl font-black text-slate-900 mb-8 tracking-tighter uppercase leading-none">Our <span className="text-primary-blue">Services</span></h2>
+                        <p className="text-slate-500 font-black uppercase text-[10px] tracking-[0.4em]">Complete Manufacturing Solutions</p>
                     </div>
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
                         <InfoCard
                             icon={Building2}
                             title="Institutional Uniforms"
-                            items={["School uniforms", "Corporate uniforms"]}
+                            items={["Corporate Wear", "School Uniforms"]}
+                            delay={0.1}
                         />
                         <InfoCard
                             icon={Zap}
-                            title="Athletic Apparel"
-                            items={["Sportswear & kits"]}
+                            title="Performance Gear"
+                            items={["Sweat-Resistant Fabric", "Sublimation Kits"]}
+                            delay={0.2}
                         />
                         <InfoCard
                             icon={Printer}
-                            title="Specialized Printing"
-                            items={["Sublimation printing", "Logo printing"]}
+                            title="Printing Services"
+                            items={["Process Transfer", "HD Printing"]}
+                            delay={0.3}
                         />
                         <InfoCard
                             icon={Scissors}
-                            title="Custom Crafting"
-                            items={["Customized stitching", "Embroidery"]}
+                            title="Production Hub"
+                            items={["Custom Tailoring", "Laser Cutting"]}
+                            delay={0.4}
                         />
                         <InfoCard
                             icon={ShieldCheck}
-                            title="Quality Assurance"
-                            items={["Strict quality control", "Timely delivery"]}
+                            title="Quality Control"
+                            items={["Strict Quality Check", "Safe Delivery"]}
+                            delay={0.5}
                         />
                         <InfoCard
-                            icon={Target}
-                            title="Full Integration"
-                            items={["Concept-based store", "One-stop solution"]}
+                            icon={Globe}
+                            title="Our Network"
+                            items={["Concept Lab", "B2B Export Ready"]}
+                            delay={0.6}
                         />
                     </div>
                 </SectionWrapper>

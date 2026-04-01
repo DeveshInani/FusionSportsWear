@@ -1,71 +1,80 @@
-# 🚀 Fusion SportsWear - Backend Setup & Architecture
+# 🛠️ Fusion SportsWear - Backend Setup Guide
 
-This document summarizes the steps taken to build the industry-grade backend for Fusion SportsWear from scratch.
+This guide provides detailed instructions for setting up and running the Fusion SportsWear FastAPI backend.
 
----
-
-## 🏗️ 1. Project Structure
-We organized the backend using a **Domain-Driven Design (DDD)** approach to ensure scalability.
-- `app/Infrastructure`: Database connection and engine setup.
-- `app/core`: Shared logic like security, config, and permissions.
-- `app/domains`: Feature-specific logic (Users, Products, Roles, Enquiries).
-- `app/shared`: Global dependencies and utilities.
-- `app/middleware`: Custom authentication and request handling.
+## 📋 Prerequisites
+- **Python**: 3.10 or higher
+- **MySQL**: 8.0+ (running on default port 3306)
+- **Virtual Environment**: `venv` or `conda`
 
 ---
 
-## ⚙️ 2. Configuration & Environment
-- **Pydantic Settings**: Replaced basic `os.getenv` with `BaseSettings` for type validation and "fail-fast" checks.
-- **Dynamic Pathing**:Configured the app to automatically find the root-level `.env` file even when running from subdirectories.
-- **Security**: Moved all sensitive data (DB passwords, JWT keys) to `.env`. Created `.env.example` as a template for other developers.
+## ⚙️ 1. Environment Configuration
 
----
+1. **Create a `.env` file** in the `Backend/` root directory.
+2. **Add the following variables**:
+```env
+# Database Configuration
+DATABASE_URL=mysql+pymysql://<user>:<password>@localhost/fusionsportswear
 
-## 🗄️ 3. Database & Alembic
-- **SQLAlchemy**: Setup an asynchronous-ready engine and `SessionLocal` factory.
-- **Renaming**: Renamed `product-catalogue` to `catalogue` to fix Python import issues caused by hyphens.
-- **Models**: Created all core database tables:
-  - `users`: Authentication and profile.
-  - `roles`: Role-based access (admin, staff, etc.).
-  - `products`: Full catalogue specs (price, SKU, PDF URLs).
-  - `enquiries`: Customer inquiry tracking with status enums.
-- **Alembic**:
-  - Rewrote `alembic.ini` from scratch (fixed broken format).
-  - Configured `env.py` to handle special characters (like `@`) in passwords using `%` escaping.
-  - Successfully ran the first migration `initial_tables`.
+# Security (JWT)
+SECRET_KEY=your_super_secret_jwt_key_here
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=43200
 
----
-
-## 🔒 4. Security & Authentication
-- **Hashing**: Integrated `passlib` (bcrypt) for one-way password encryption.
-- **JWT**: Setup `python-jose` to generate signed tokens with expiration logic.
-- **Middleware**: Created a `validate_token` layer to protect private routes.
-- **RBAC (Role Based Access Control)**: Built a reusable `RoleChecker` dependency to restrict access to Admins or Staff.
-
----
-
-## 🌐 5. FastAPI Implementation
-- **Application**: Initialized `app` in `main.py` with dynamic metadata pulled from `.env`.
-- **CORS**: Configured the backend to safely allow requests from your frontend (Port 3000).
-- **Dependencies**: Created global shortcuts for `get_db` and `get_current_user`.
-
----
-
-## 🛠️ 6. How to Run
-```powershell
-# 1. Activate Virtual Environment
-.\venv\Scripts\activate
-
-# 2. Go to Backend folder
-cd Backend
-
-# 3. Start the server
-uvicorn app.main:app --reload
+# App Meta
+APP_NAME="Fusion Sports Wear API"
+DEBUG=True
 ```
 
 ---
 
-## 📝 7. Next Steps
-1. **Implement Auth Routes**: Create Login and Registration endpoints.
-2. **Product API**: Build CRUD operations to manage the catalogue.
-3. **Admin Dashboard**: Start wiring up the backend to the admin UI.
+## 🏗️ 2. Installation & Setup
+
+```powershell
+# 1. Navigate to the project root
+cd FusionSportsWear/Backend
+
+# 2. Create and activate a Virtual Environment
+python -m venv venv
+.\venv\Scripts\activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Initialize Database (Alembic)
+# Ensure your MySQL server is running and 'fusionsportswear' database is created.
+alembic upgrade head
+
+# 5. Seed Initial Data (Admin, Staff, and Sample Products)
+python seed_data.py
+```
+
+---
+
+## 🚀 3. Running the Server
+
+Start the development server with hot-reload enabled:
+```powershell
+uvicorn app.main:app --reload
+```
+The API will be available at: **http://localhost:8000**
+Interactive Swagger Docs: **http://localhost:8000/docs**
+
+---
+
+## 📂 4. Core Architecture (DDD)
+The backend follows a modular, domain-driven structure:
+- **`app/modules`**: Contains the core business logic (Users, Products, Attendance, Enquiries).
+- **`app/core`**: Global configurations, security, and exception handlers.
+- **`app/infrastructure`**: Database connection settings and SQLAlchemy setup.
+- **`app/shared`**: Reusable dependencies like `get_db` and `current_user` checkers.
+
+---
+
+## 📝 5. Development Notes
+- **Migrations**: Always run `alembic revision --autogenerate -m "description"` after modifying models in `app/modules`.
+- **Validation**: All request/response bodies are validated using Pydantic v2.
+
+---
+© 2026 Fusion Sports Wear Engineering.

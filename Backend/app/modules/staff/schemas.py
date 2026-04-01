@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional, List
+from typing import Optional, List, Any, Union
 from datetime import date, datetime
 
 # Employee Profiles
@@ -46,13 +46,28 @@ class UserStaffResponse(BaseModel):
 class AttendanceBase(BaseModel):
     date: date
     status: str
+    check_in: Optional[str] = None
+    check_out: Optional[str] = None
 
 class AttendanceCreate(BaseModel):
-    status: str # Present, Absent, Half-Day
+    status: str # present, absent, half-day
+
+class AttendanceAdminCreate(AttendanceBase):
+    staff_id: int
+
+class AttendanceUpdate(BaseModel):
+    staff_id: Optional[Any] = None
+    status: Optional[str] = None
+    date: Optional[Union[date, str]] = None
+    check_in: Optional[str] = None
+    check_out: Optional[str] = None
 
 class AttendanceResponse(AttendanceBase):
     id: int
     employee_id: int
+    staff_id: Optional[int] = None
+    staff_name: Optional[str] = None
+    position: Optional[str] = None
     created_at: datetime
     class Config:
         from_attributes = True

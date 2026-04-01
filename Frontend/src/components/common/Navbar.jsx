@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Menu, X, ShoppingBag, User, LogOut, LayoutDashboard, Settings } from 'lucide-react';
+import { ChevronDown, Menu, X, ShoppingBag, User, LogOut, LayoutDashboard, Settings, Bell, Search } from 'lucide-react';
+import logo from '@/assets/logo.png';
 import { cn } from '@/utils/cn';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -16,8 +17,9 @@ const uniformCategories = [
 const navItems = [
     { name: 'Home', path: '/' },
     { name: 'About Us', path: '/about' },
+    { name: 'What We Serve', path: '/what-we-serve' },
     {
-        name: 'Product Catalogue',
+        name: 'Catalogue',
         path: '/catalogue',
         sections: [
             { label: 'Sports Wear', group: 'sports', items: sportsCategories },
@@ -29,12 +31,21 @@ const navItems = [
 ];
 
 export const Navbar = () => {
+    const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const { user, logout } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 20);
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     useEffect(() => {
         setIsMobileMenuOpen(false);
@@ -49,110 +60,114 @@ export const Navbar = () => {
 
     const getDashboardPath = () => {
         if (!user) return '/login';
-        // Simplified role mapping for frontend navigation
-        const role = user.role_id === 1 ? 'admin' : user.role_id === 2 ? 'staff' : 'customer';
+        const role = user.role_id === 1 ? 'admin' : 'customer';
         return `/dashboard/${role}`;
-    };
-
-    const getRoleLabel = () => {
-        if (!user) return '';
-        if (user.role_id === 1) return 'Admin Account';
-        if (user.role_id === 2) return 'Staff Account';
-        return 'User Account';
     };
 
     return (
         <nav
             className={cn(
-                'fixed top-0 left-0 right-0 z-50 transition-all duration-500 px-6 py-4',
-                'bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10 shadow-2xl'
+                'fixed top-0 left-0 right-0 z-50 transition-all duration-500 px-6',
+                isScrolled ? 'py-3' : 'py-6'
             )}
         >
-            <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className={cn(
+                "max-w-7xl mx-auto rounded-full transition-all duration-500 flex items-center justify-between px-8 py-3",
+                isScrolled 
+                    ? "bg-white/90 backdrop-blur-md shadow-[0_8px_32px_rgba(14,165,233,0.15)] border border-primary-blue/10" 
+                    : "bg-transparent"
+            )}>
                 {/* Logo */}
                 <Link to="/" className="flex items-center gap-3 group">
-                    <div className="w-11 h-11 bg-accent-red rounded-xl flex items-center justify-center transition-all duration-500 group-hover:rotate-12 group-hover:scale-110 shadow-lg shadow-accent-red/20">
-                        <ShoppingBag className="text-white w-6 h-6" />
+                    <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center transition-all duration-500 group-hover:rotate-12 shadow-lg shadow-primary-blue/10 overflow-hidden border border-slate-50">
+                        <img src={logo} alt="Fusion Sports Wear" className="w-full h-full object-cover" />
                     </div>
-                    <div>
-                        <span className="text-2xl font-black font-heading tracking-tighter text-white drop-shadow-md">
+                    <div className="flex flex-col">
+                        <span className={cn(
+                            "text-xl font-black font-heading tracking-tighter leading-none transition-colors",
+                            isScrolled ? "text-slate-900" : "text-slate-900"
+                        )}>
                             FUSION
                         </span>
-                        <span className="text-[10px] block font-bold tracking-[0.3em] -mt-1 text-accent-red">
-                            SPORTS WEAR
+                        <span className="text-[9px] font-bold tracking-[0.3em] text-accent-red uppercase">
+                            Sports Wear
                         </span>
                     </div>
                 </Link>
 
                 {/* Desktop Menu */}
-                <div className="hidden lg:flex items-center gap-8">
+                <div className="hidden lg:flex items-center gap-10">
                     {navItems.map((item) => (
                         <div
                             key={item.name}
-                            className="relative group"
-                            onMouseEnter={() => item.dropdown && setActiveDropdown(item.name)}
+                            className="relative"
+                            onMouseEnter={() => item.sections && setActiveDropdown(item.name)}
                             onMouseLeave={() => setActiveDropdown(null)}
                         >
                             <Link
                                 to={item.path}
                                 className={cn(
-                                    "text-xs font-bold uppercase tracking-widest transition-all hover:text-accent-red flex items-center gap-2 relative group",
-                                    location.pathname === item.path ? "text-white" : "text-white/70"
+                                    "text-[11px] font-black uppercase tracking-[0.1em] transition-all hover:text-primary-blue flex items-center gap-1",
+                                    location.pathname === item.path ? "text-primary-blue" : "text-slate-600"
                                 )}
                             >
                                 {item.name}
-                                {location.pathname === item.path && (
-                                    <motion.div 
-                                        layoutId="nav-underline"
-                                        className="absolute -bottom-1 left-0 right-0 h-0.5 bg-accent-red"
-                                    />
-                                )}
-                                {item.dropdown && <ChevronDown className="w-4 h-4 transition-transform group-hover:rotate-180" />}
+                                {item.sections && <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", activeDropdown === item.name && "rotate-180")} />}
                             </Link>
 
-                            {item.sections && activeDropdown === item.name && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    className="absolute top-full left-0 mt-4 w-[520px] bg-white rounded-2xl shadow-2xl overflow-hidden p-8 border border-slate-200 grid grid-cols-2 gap-10"
-                                >
-                                    {item.sections.map((section) => (
-                                        <div key={section.label}>
-                                            <Link
-                                                to={`/catalogue?group=${section.group}`}
-                                                className="block text-[11px] font-black uppercase tracking-[0.2em] text-accent-red mb-5 hover:opacity-80 transition-opacity"
-                                            >
-                                                {section.label}
-                                            </Link>
-                                            <div className="space-y-2">
-                                                {section.items.map((cat) => (
-                                                    <Link
-                                                        key={cat}
-                                                        to={`/catalogue?group=${section.group}&category=${cat}`}
-                                                        className="block py-1 text-sm text-slate-600 hover:text-primary-blue transition-colors font-semibold border-l-2 border-transparent hover:border-accent-red pl-4 -ml-4"
-                                                    >
-                                                        {cat}
-                                                    </Link>
-                                                ))}
+                            <AnimatePresence>
+                                {item.sections && activeDropdown === item.name && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                        className="absolute top-full -left-10 mt-4 w-[480px] bg-white rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-slate-100 overflow-hidden p-8 grid grid-cols-2 gap-8"
+                                    >
+                                        {item.sections.map((section) => (
+                                            <div key={section.label}>
+                                                <p className="text-[10px] font-black uppercase tracking-widest text-primary-blue mb-4 flex items-center gap-2">
+                                                    <span className="w-4 h-0.5 bg-primary-blue rounded-full" />
+                                                    {section.label}
+                                                </p>
+                                                <div className="space-y-1.5">
+                                                    {section.items.map((cat) => (
+                                                        <Link
+                                                            key={cat}
+                                                            to={`/catalogue?group=${section.group}&category=${cat}`}
+                                                            className="block py-1 text-xs text-slate-500 hover:text-primary-blue hover:pl-2 transition-all font-bold"
+                                                        >
+                                                            {cat}
+                                                        </Link>
+                                                    ))}
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
-                                </motion.div>
-                            )}
+                                        ))}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
                     ))}
+                </div>
 
+                {/* Actions */}
+                <div className="flex items-center gap-4">
+                    <button className="hidden md:flex p-2.5 rounded-full text-slate-400 hover:text-primary-blue hover:bg-primary-blue/5 transition-all">
+                        <Search className="w-5 h-5" />
+                    </button>
+                    
                     {user ? (
                         <div className="relative">
                             <button
                                 onClick={() => setShowProfileMenu(!showProfileMenu)}
-                                className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-lg bg-white/10 text-white backdrop-blur-md border border-white/10 hover:bg-white/20 hover:border-white/20"
+                                className="flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-slate-50 border border-slate-100 hover:bg-white transition-all group shadow-sm"
                             >
-                                <div className="w-7 h-7 bg-accent-red rounded-lg flex items-center justify-center text-[10px] text-white uppercase font-black shadow-inner">
+                                <div className="w-8 h-8 bg-primary-blue rounded-full flex items-center justify-center text-[10px] text-white font-black shadow-md shadow-primary-blue/20">
                                     {user.name[0]}
                                 </div>
-                                Profile
-                                <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", showProfileMenu && "rotate-180")} />
+                                <span className="text-[11px] font-black text-slate-700 uppercase tracking-wider hidden sm:inline">
+                                    Account
+                                </span>
+                                <ChevronDown className={cn("w-4 h-4 text-slate-400 transition-transform duration-300", showProfileMenu && "rotate-180")} />
                             </button>
 
                             <AnimatePresence>
@@ -161,26 +176,28 @@ export const Navbar = () => {
                                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                                         animate={{ opacity: 1, y: 0, scale: 1 }}
                                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        className="absolute top-full right-0 mt-3 w-56 bg-white rounded-2xl shadow-2xl border border-sky-blue/20 overflow-hidden py-2"
+                                        className="absolute top-full right-0 mt-3 w-64 bg-white rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-slate-100 overflow-hidden py-3"
                                     >
-                                        <div className="px-6 py-4 border-b border-slate-100 mb-2 bg-slate-50/50">
-                                            <p className="text-sm font-bold text-primary-blue truncate">{user.name}</p>
-                                            <p className="text-[10px] font-black text-accent-red uppercase tracking-widest mt-1">
-                                                {getRoleLabel()}
+                                        <div className="px-6 py-4 border-b border-slate-50 mb-2">
+                                            <p className="text-xs font-black text-slate-900 truncate uppercase tracking-tight">{user.name}</p>
+                                            <p className="text-[9px] font-bold text-primary-blue uppercase tracking-widest mt-1">
+                                                {user.role_id === 1 ? 'Admin' : 'Customer'}
                                             </p>
                                         </div>
-                                        <Link to={getDashboardPath()} className="flex items-center gap-3 px-6 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-primary-blue transition-colors">
-                                            <LayoutDashboard className="w-4 h-4 text-primary-blue" /> Dashboard
+                                        <Link to={getDashboardPath()} className="flex items-center gap-3 px-6 py-3 text-xs font-bold text-slate-600 hover:bg-primary-blue/5 hover:text-primary-blue transition-colors">
+                                            <LayoutDashboard className="w-4 h-4" /> My Dashboard
                                         </Link>
-                                        <Link to="/settings" className="flex items-center gap-3 px-6 py-3 text-sm text-slate-700 hover:bg-slate-50 hover:text-primary-blue transition-colors">
-                                            <Settings className="w-4 h-4 text-slate-400" /> Settings
+                                        <Link to="/settings" className="flex items-center gap-3 px-6 py-3 text-xs font-bold text-slate-600 hover:bg-primary-blue/5 hover:text-primary-blue transition-colors">
+                                            <Settings className="w-4 h-4" /> Settings
                                         </Link>
-                                        <button
-                                            onClick={handleLogout}
-                                            className="w-full flex items-center gap-3 px-6 py-3 text-sm text-red-600 font-bold hover:bg-red-50 transition-colors mt-2"
-                                        >
-                                            <LogOut className="w-4 h-4" /> Sign Out
-                                        </button>
+                                        <div className="px-3 mt-3 pt-3 border-t border-slate-50">
+                                            <button
+                                                onClick={handleLogout}
+                                                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all shadow-sm"
+                                            >
+                                                <LogOut className="w-4 h-4" /> Logout
+                                            </button>
+                                        </div>
                                     </motion.div>
                                 )}
                             </AnimatePresence>
@@ -188,61 +205,50 @@ export const Navbar = () => {
                     ) : (
                         <Link
                             to="/login"
-                            className="px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-xl shadow-accent-red/20 active:scale-95 bg-accent-red text-white hover:bg-red-700 hover:-translate-y-0.5"
+                            className="px-6 py-3 rounded-full bg-primary-blue text-white text-[11px] font-black uppercase tracking-[0.15em] shadow-lg shadow-primary-blue/30 hover:bg-slate-900 transition-all active:scale-95"
                         >
                             Sign In
                         </Link>
                     )}
-                </div>
 
-                {/* Mobile Toggle */}
-                <button
-                    className="lg:hidden p-2 rounded-lg text-white hover:bg-white/10 transition-colors"
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                >
-                    {isMobileMenuOpen ? <X /> : <Menu />}
-                </button>
+                    {/* Mobile Toggle */}
+                    <button
+                        className="lg:hidden p-2 rounded-xl text-slate-900 hover:bg-slate-100 transition-colors"
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                    >
+                        {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                    </button>
+                </div>
             </div>
 
             {/* Mobile Menu */}
             <AnimatePresence>
                 {isMobileMenuOpen && (
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        className="lg:hidden bg-[#0F172A]/95 backdrop-blur-2xl mt-4 rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="lg:hidden bg-white mt-4 rounded-3xl overflow-hidden shadow-2xl border border-slate-100"
                     >
-                        <div className="flex flex-col p-8 gap-4">
-                            {user && (
-                                <div className="flex items-center gap-4 p-5 bg-white/5 rounded-2xl mb-6 border border-white/10">
-                                    <div className="w-12 h-12 bg-accent-red rounded-xl flex items-center justify-center text-white font-black text-xl shadow-lg">
-                                        {user.name[0]}
-                                    </div>
-                                    <div>
-                                        <p className="text-base font-bold text-white">{user.name}</p>
-                                        <p className="text-[10px] font-black text-accent-red uppercase tracking-[0.2em]">{getRoleLabel()}</p>
-                                    </div>
-                                </div>
-                            )}
+                        <div className="flex flex-col p-8 gap-6">
                             {navItems.map((item) => (
-                                <div key={item.name} className="flex flex-col gap-2">
+                                <div key={item.name} className="flex flex-col gap-3">
                                     <Link
                                         to={item.path}
-                                        className="text-white font-bold text-lg hover:text-accent-red transition-colors"
+                                        className="text-slate-900 font-black text-xl tracking-tight hover:text-primary-blue transition-colors"
                                     >
                                         {item.name}
                                     </Link>
                                     {item.sections && (
-                                        <div className="pl-4 grid grid-cols-2 gap-4 mb-4">
+                                        <div className="grid grid-cols-2 gap-4 pl-4 border-l-2 border-slate-50">
                                             {item.sections.map((section) => (
                                                 <div key={section.label} className="space-y-2">
-                                                    <p className="text-[10px] font-black text-accent-red uppercase tracking-widest">{section.label}</p>
-                                                    {section.items.slice(0, 4).map(cat => (
+                                                    <p className="text-[9px] font-black text-primary-blue uppercase tracking-widest">{section.label}</p>
+                                                    {section.items.slice(0, 3).map(cat => (
                                                         <Link
                                                             key={cat}
                                                             to={`/catalogue?group=${section.group}&category=${cat}`}
-                                                            className="block text-xs text-white/70 font-bold"
+                                                            className="block text-xs text-slate-500 font-bold"
                                                         >
                                                             {cat}
                                                         </Link>
@@ -253,23 +259,18 @@ export const Navbar = () => {
                                     )}
                                 </div>
                             ))}
-                            <div className="pt-4 mt-4 border-t border-white/10 flex flex-col gap-4">
-                                {user ? (
-                                    <>
-                                        <Link to={getDashboardPath()} className="flex items-center gap-2 font-bold text-white hover:text-sky-blue-light">
-                                            <LayoutDashboard className="w-5 h-5" /> Dashboard
-                                        </Link>
-                                        <button onClick={handleLogout} className="flex items-center gap-2 font-bold text-red-300 hover:text-red-400">
-                                            <LogOut className="w-5 h-5" /> Logout
-                                        </button>
-                                    </>
-                                ) : (
+                            <div className="pt-6 mt-6 border-t border-slate-100">
+                                {!user ? (
                                     <Link
                                         to="/login"
-                                        className="w-full bg-accent-red text-white py-4 rounded-2xl text-center font-bold shadow-lg"
+                                        className="w-full bg-primary-blue text-white py-4 rounded-2xl text-center font-black uppercase text-[11px] tracking-widest shadow-xl shadow-primary-blue/20 block"
                                     >
-                                        Partner Login
+                                        Login
                                     </Link>
+                                ) : (
+                                    <button onClick={handleLogout} className="w-full bg-red-50 text-red-600 py-4 rounded-2xl text-center font-black uppercase text-[11px] tracking-widest">
+                                        Logout
+                                    </button>
                                 )}
                             </div>
                         </div>

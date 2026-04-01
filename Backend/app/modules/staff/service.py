@@ -100,3 +100,100 @@ def delete_staff(db: Session, user_id: int):
     if not deleted:
         raise HTTPException(status_code=404, detail="Staff member not found")
     return {"message": "Staff member deleted successfully"}
+
+# Attendance Admin Operations
+
+def get_all_attendance_v2(db: Session, target_date: date):
+    from app.modules.staff.models import Attendance, EmployeeProfile
+    from app.modules.users.models import User
+    
+    query = db.query(
+        Attendance.id,
+        Attendance.employee_id,
+        User.id.label("staff_id"),
+        User.name.label("staff_name"),
+        EmployeeProfile.designation.label("position"),
+        Attendance.date,
+        Attendance.status,
+        Attendance.check_in,
+        Attendance.check_out,
+        Attendance.created_at
+    ).join(EmployeeProfile, Attendance.employee_id == EmployeeProfile.id)\
+     .join(User, EmployeeProfile.user_id == User.id)\
+     .filter(Attendance.date == target_date)
+    
+    return query.all()
+
+def create_attendance(db: Session, data):
+    from app.modules.staff.models import Attendance, EmployeeProfile
+    from app.modules.users.models import User
+    
+    # staff_id is user_id in the frontend
+    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == data.staff_id).first()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Staff member profile not found")
+        
+    # Check if attendance already exists for this staff on this date
+    db_att = db.query(Attendance).filter(
+        Attendance.employee_id == profile.id,
+        Attendance.date == data.date
+    ).first()
+
+    if db_att:
+        # Update existing record
+        db_att.status = data.status
+        db_att.check_in = data.check_in
+        db_att.check_out = data.check_out
+    else:
+        # Create new record
+        db_att = Attendance(
+            employee_id=profile.id,
+            date=data.date,
+            status=data.status,
+            check_in=data.check_in,
+            check_out=data.check_out
+        )
+        db.add(db_att)
+    
+    db.commit()
+    db.refresh(db_att)
+    
+    # Return formatted response
+    user = db.query(User).filter(User.id == data.staff_id).first()
+    return {
+        **db_att.__dict__,
+        "staff_id": user.id,
+        "staff_name": user.name,
+        "position": profile.designation
+    }
+
+def update_attendance(db: Session, attendance_id: int, data):
+    from app.modules.staff.models import Attendance, EmployeeProfile
+    from app.modules.users.models import User
+    
+    db_att = db.query(Attendance).filter(Attendance.id == attendance_id).first()
+    if not db_att:
+        raise HTTPException(status_code=404, detail="Attendance record not found")
+        
+    for field, value in data.model_dump(exclude_unset=True).items():
+        if hasattr(db_att, field):
+            setattr(db_att, field, value)
+        
+    db.commit()
+    db.refresh(db_att)
+    
+    profile = db.query(EmployeeProfile).filter(EmployeeProfile.id == db_att.employee_id).first()
+    user = db.query(User).filter(User.id == profile.user_id).first()
+    
+    return {
+        **db_att.__dict__,
+        "staff_id": user.id,
+        "staff_name": user.name,
+        "position": profile.designation
+    }
+
+def delete_attendance(db: Session, attendance_id: int):
+    from app.modules.staff.models import Attendance
+    db.query(Attendance).filter(Attendance.id == attendance_id).delete()
+    db.commit()
+    return {"message": "Success"}

@@ -23,7 +23,9 @@ class Attendance(Base):
     id = Column(Integer, primary_key=True, index=True)
     employee_id = Column(Integer, ForeignKey("employee_profiles.id"), nullable=False)
     date = Column(Date, nullable=False)
-    status = Column(String(20), default="Present") # Present, Absent, Half-Day, Holiday
+    status = Column(String(20), default="present") # present, absent, half-day, holiday
+    check_in = Column(String(20), nullable=True)
+    check_out = Column(String(20), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     employee = relationship("EmployeeProfile", back_populates="attendances")

@@ -9,12 +9,14 @@ import { OurProcess } from '@/pages/OurProcess';
 import { Contact } from '@/pages/Contact';
 import { Login } from '@/pages/Login';
 import { Signup } from '@/pages/Signup';
+import { WhatWeServe } from '@/pages/WhatWeServe';
 import { AdminDashboard } from '@/pages/AdminDashboard';
 import { AdminEnquiries } from '@/pages/AdminEnquiries';
 import { AdminStaff } from '@/pages/AdminStaff';
 import { AdminCustomOrders } from '@/pages/AdminCustomOrders';
+import { AdminAttendance } from '@/pages/AdminAttendance';
+import { AdminInventory } from '@/pages/AdminInventory';
 import { DesignStudio } from '@/pages/DesignStudio';
-import { StaffDashboard } from '@/pages/StaffDashboard';
 import { CustomerDashboard } from '@/pages/CustomerDashboard';
 import { UnderConstruction } from '@/pages/UnderConstruction';
 import { Settings } from '@/pages/Settings';
@@ -57,6 +59,7 @@ function App() {
             <Route path="/about-us" element={<About />} />
             <Route path="/catalogue" element={<Catalogue />} />
             <Route path="/product-catalogue" element={<Catalogue />} />
+            <Route path="/what-we-serve" element={<WhatWeServe />} />
             <Route path="/more" element={<More />} />
             <Route path="/our-process" element={<OurProcess />} />
             <Route path="/contact" element={<Contact />} />
@@ -85,6 +88,11 @@ function App() {
                 <AdminCustomOrders />
               </ProtectedRoute>
             } />
+            <Route path="/dashboard/admin/attendance" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminAttendance />
+              </ProtectedRoute>
+            } />
             <Route path="/dashboard/admin" element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <AdminDashboard />
@@ -99,7 +107,7 @@ function App() {
             } />
             <Route path="/dashboard/admin/production" element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <UnderConstruction title="Production Analytics" />
+                <AdminInventory />
               </ProtectedRoute>
             } />
             <Route path="/dashboard/admin/analytics" element={
@@ -108,28 +116,7 @@ function App() {
               </ProtectedRoute>
             } />
 
-            <Route path="/dashboard/staff" element={
-              <ProtectedRoute allowedRoles={['staff']}>
-                <StaffDashboard />
-              </ProtectedRoute>
-            } />
-
-            {/* Staff Sub-pages (Construction) */}
-            <Route path="/dashboard/staff/attendance" element={
-              <ProtectedRoute allowedRoles={['staff']}>
-                <UnderConstruction title="Attendance Tracking" />
-              </ProtectedRoute>
-            } />
-            <Route path="/dashboard/staff/salary" element={
-              <ProtectedRoute allowedRoles={['staff']}>
-                <UnderConstruction title="Payroll Management" />
-              </ProtectedRoute>
-            } />
-            <Route path="/dashboard/staff/info" element={
-              <ProtectedRoute allowedRoles={['staff']}>
-                <UnderConstruction title="Staff Information" />
-              </ProtectedRoute>
-            } />
+            {/* Staff routes removed per request */}
 
             <Route path="/dashboard/customer" element={
               <ProtectedRoute allowedRoles={['customer']}>

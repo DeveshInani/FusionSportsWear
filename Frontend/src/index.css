@@ -1,24 +1,23 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Inter:wght@100..900&display=swap');
 
 @theme {
-  --color-primary-blue: #0F172A;
-  --color-accent-red: #BE123B;
-  --color-soft-blue: #3B82F6;
+  --color-primary-blue: #0EA5E9; /* Sky Blue */
+  --color-brand-red: #FB2C36;    /* Brand Red */
+  --color-accent-dark: #0F172A;  /* Midnight Blue */
+  --color-soft-blue: #7DD3FC;    /* Light Sky */
   --color-elegant-gray: #F8FAFC;
+  --color-dark-bg: #0F172A;
   
-  --color-blue-900: #0F172A;
-  --color-red-700: #BE123B;
-  --color-blue-500: #3B82F6;
-  
-  --font-heading: 'Montserrat', 'Inter', sans-serif;
+  --font-heading: 'Inter', 'Montserrat', sans-serif;
   --font-body: 'Inter', 'Roboto', sans-serif;
   
-  --radius-custom: 1rem;
+  --radius-custom: 1.5rem;
 }
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 210 40% 98%;
     --foreground: 222.2 84% 4.9%;
   }
 
@@ -27,20 +26,39 @@
   }
 
   body {
-    @apply font-body bg-elegant-gray text-slate-900 antialiased;
+    @apply font-body bg-slate-50 text-slate-900 antialiased selection:bg-primary-blue/10 selection:text-primary-blue;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading font-bold tracking-tight text-primary-blue;
+    @apply font-heading font-bold tracking-tight text-slate-900;
   }
 }
 
 .glass {
-  @apply bg-white/70 backdrop-blur-md border border-white/20;
+  @apply bg-white/80 backdrop-blur-md border border-white/40;
 }
 
-.glass-dark {
-  @apply bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10;
+.glass-blue {
+  @apply bg-primary-blue/10 backdrop-blur-xl border border-primary-blue/20;
+}
+
+.text-gradient-blue {
+  background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tactical-grid {
+  background-image: 
+    linear-gradient(rgba(14, 165, 233, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 165, 233, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.tactical-border {
+  @apply relative before:absolute before:top-0 before:left-0 before:w-2 before:h-2 before:border-t-2 before:border-l-2 before:border-primary-blue/30
+         after:absolute after:bottom-0 after:right-0 after:w-2 after:h-2 after:border-b-2 after:border-r-2 after:border-primary-blue/30;
 }
 
 /* Custom styles for section blur effect */
@@ -54,19 +72,18 @@
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0F172A;
-  border-radius: 5px;
-  border: 2px solid #f1f5f9;
+  background: #CBD5E1;
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #BE123B;
+  background: #FB2C36;
 }

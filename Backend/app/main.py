@@ -43,10 +43,12 @@ from app.modules.auth.router import router as auth_router
 from app.modules.catalogue.router import router as catalogue_router
 from app.modules.enquiries.router import router as enquiry_router
 from app.modules.staff.router import router as staff_router
+from app.modules.staff.attendance_router import router as attendance_router
 from app.modules.custom_orders.router import router as custom_orders_router
 
 app.include_router(auth_router, prefix="/api/v1/auth", tags=["Auth"])
 app.include_router(catalogue_router, prefix="/api/v1/catalogue", tags=["Catalogue"])
 app.include_router(enquiry_router, prefix="/api/v1/enquiries", tags=["Enquiries"])
 app.include_router(staff_router, prefix="/api/v1/staff", tags=["Staff"])
+app.include_router(attendance_router, prefix="/api/v1/attendance", tags=["Attendance"])
 app.include_router(custom_orders_router, prefix="/api/v1/custom-orders", tags=["Custom Orders"])
