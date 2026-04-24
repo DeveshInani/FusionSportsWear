@@ -16,9 +16,18 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
+    useEffect(() => {
+        if (user) {
+            localStorage.setItem('fusion_user', JSON.stringify(user));
+        } else {
+            localStorage.removeItem('fusion_user');
+        }
+    }, [user]);
+
     const login = async (email, password) => {
         try {
-            const response = await api.post('/auth/login', { email, password });
+            const normalizedEmail = email.trim().toLowerCase();
+            const response = await api.post('/auth/login', { email: normalizedEmail, password });
             const userData = response.data;
             setUser(userData);
             localStorage.setItem('fusion_user', JSON.stringify(userData));

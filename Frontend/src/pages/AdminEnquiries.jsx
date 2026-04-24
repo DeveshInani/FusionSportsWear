@@ -14,6 +14,8 @@ export const AdminEnquiries = () => {
     const [enquiries, setEnquiries] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
+    const [responseText, setResponseText] = useState('');
+    const [isResponding, setIsResponding] = useState(false);
     const [selectedEnquiry, setSelectedEnquiry] = useState(null);
     const [isDeleting, setIsDeleting] = useState(null);
 
@@ -55,6 +57,22 @@ export const AdminEnquiries = () => {
         } catch (error) {
             console.error('Failed to delete enquiry:', error);
             setIsDeleting(null);
+        }
+    };
+
+    const handleResponse = async () => {
+        if (!responseText.trim()) return;
+        
+        setIsResponding(true);
+        try {
+            await api.patch(`/enquiries/${selectedEnquiry.id}/response`, { response: responseText });
+            setEnquiries(enquiries.map(e => e.id === selectedEnquiry.id ? { ...e, response: responseText, status: 'responded' } : e));
+            setSelectedEnquiry({ ...selectedEnquiry, response: responseText, status: 'responded' });
+            setResponseText('');
+        } catch (error) {
+            console.error('Failed to send response:', error);
+        } finally {
+            setIsResponding(false);
         }
     };
 
@@ -281,12 +299,49 @@ export const AdminEnquiries = () => {
                                             )}
                                         </div>
 
+                                        {selectedEnquiry.response && (
+                                            <div className="p-8 bg-green-500/10 border border-green-500/20 rounded-[2rem] relative group/msg overflow-hidden">
+                                                <div className="absolute top-4 right-4 opacity-10 group-hover/msg:opacity-100 transition-opacity">
+                                                    <CheckCircle className="w-12 h-12 text-green-500" />
+                                                </div>
+                                                <p className="text-[9px] font-black text-green-400 uppercase tracking-widest mb-4">Your Response</p>
+                                                <p className="text-xs leading-relaxed text-green-100 font-medium relative z-10">
+                                                    "{selectedEnquiry.response}"
+                                                </p>
+                                                {selectedEnquiry.response_date && (
+                                                    <p className="text-[8px] font-bold text-green-300 uppercase tracking-widest mt-4">
+                                                        Responded on {new Date(selectedEnquiry.response_date).toLocaleDateString()}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
+
                                         <div className="flex flex-col gap-3 pt-4">
+                                            {!selectedEnquiry.response && (
+                                                <div className="space-y-3">
+                                                    <textarea
+                                                        value={responseText}
+                                                        onChange={(e) => setResponseText(e.target.value)}
+                                                        placeholder="Type your response to this enquiry..."
+                                                        className="w-full p-5 bg-white/5 border border-white/10 rounded-2xl text-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-blue/50 transition-all resize-none"
+                                                        rows="4"
+                                                    />
+                                                    <button
+                                                        onClick={handleResponse}
+                                                        disabled={!responseText.trim() || isResponding}
+                                                        className="w-full py-4 bg-primary-blue text-white font-black rounded-2xl shadow-xl shadow-primary-blue/20 flex items-center justify-center gap-3 text-[10px] uppercase tracking-widest hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    >
+                                                        {isResponding ? 'Sending...' : 'Send Response'}
+                                                        <ArrowUpRight className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            )}
+
                                             <button
                                                 className="w-full py-5 bg-primary-blue text-white font-black rounded-2xl shadow-xl shadow-primary-blue/20 flex items-center justify-center gap-3 text-[10px] uppercase tracking-widest hover:brightness-110 active:scale-[0.98] transition-all group/btn"
                                                 onClick={() => window.location.href = `mailto:${selectedEnquiry.email}`}
                                             >
-                                                Initiate Response <ArrowUpRight className="w-4 h-4 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
+                                                Send Email <ArrowUpRight className="w-4 h-4 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
                                             </button>
                                             
                                             <button

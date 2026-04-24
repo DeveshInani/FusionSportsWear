@@ -1,6 +1,7 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from typing import Optional, List, Any, Union
 from datetime import date, datetime
+from app.core.security import MAX_PASSWORD_LENGTH
 
 # Employee Profiles
 class EmployeeProfileBase(BaseModel):
@@ -26,6 +27,13 @@ class StaffCreate(BaseModel):
     designation: str
     team_name: Optional[str] = None
     daily_wage: Optional[float] = 0.0
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > MAX_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at most {MAX_PASSWORD_LENGTH} bytes long")
+        return value
 
 class StaffUpdate(BaseModel):
     name: Optional[str] = None

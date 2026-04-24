@@ -16,8 +16,9 @@ import { useNavigate } from 'react-router-dom';
 
 const GARMENT_TYPES = [
     { id: 'tshirt', name: 'T-Shirt', icon: '👕', multiplier: 1 },
-    { id: 'hoodie', name: 'Hoodie', icon: '🧥', multiplier: 1.1 },
-    { id: 'pants', name: 'Pants', icon: '👖', multiplier: 0.9 },
+    { id: 'jacket', name: 'Jacket', icon: '🧥', multiplier: 1.1 },
+    { id: 'shorts', name: 'Shorts', icon: '🩳', multiplier: 0.9 },
+    { id: 'cap', name: 'Cap', icon: '🧢', multiplier: 0.8 },
 ];
 
 const COLORS = [
@@ -25,12 +26,13 @@ const COLORS = [
 ];
 
 const MODELS = {
-    tshirt: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb',
-    hoodie: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb',
-    pants: 'https://raw.githubusercontent.com/pmndrs/drei-assets/master/shirt_baked_2.glb',
+    tshirt: '/assets/3d/tshirt/model.glb',
+    jacket: '/assets/3d/jacket/model.glb',
+    shorts: '/assets/3d/shorts/model.glb',
+    cap: '/assets/3d/cap/Cap.glb',
 };
 
-const Garment3D = ({ modelUrl, textures, color }) => {
+const Garment3D = ({ modelUrl, textures, color, view }) => {
     const { scene } = useGLTF(modelUrl);
     const mesh = useMemo(() => {
         let m = null;
@@ -43,10 +45,10 @@ const Garment3D = ({ modelUrl, textures, color }) => {
     return (
         <group dispose={null} scale={2.5} position={[0, -0.5, 0]}>
             <mesh geometry={mesh.geometry} material={mesh.material} material-color={color}>
-                {textures.front && (
+                {view === 'front' && textures.front && (
                     <Decal position={[0, 0.04, 0.15]} rotation={[0, 0, 0]} scale={0.25} map={textures.front} />
                 )}
-                {textures.back && (
+                {view === 'back' && textures.back && (
                     <Decal position={[0, 0.04, -0.15]} rotation={[0, Math.PI, 0]} scale={0.25} map={textures.back} />
                 )}
             </mesh>
@@ -58,18 +60,53 @@ export const DesignStudio = () => {
     const [garment, setGarment] = useState('tshirt');
     const [color, setColor] = useState('#FFFFFF');
     const [view, setView] = useState('front');
-    const [show3D, setShow3D] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('apparel'); // apparel, design, layers
     const [canvasDim, setCanvasDim] = useState({ w: 450, h: 540 });
     const [history, setHistory] = useState([]);
     const [historyStep, setHistoryStep] = useState(-1);
+    const [leftSidebarOpen, setLeftSidebarOpen] = useState(true);
+    const [cameraZ, setCameraZ] = useState(10);
+    const [quantity, setQuantity] = useState('');
+    const [purpose, setPurpose] = useState('');
+    const [material, setMaterial] = useState('');
+
 
     const canvasRef = useRef(null);
     const fabricCanvas = useRef(null);
     const containerRef = useRef(null);
     const [threeTexture, setThreeTexture] = useState({ front: null, back: null });
     const navigate = useNavigate();
+
+    const saveHistory = () => {
+        if (!fabricCanvas.current) return;
+        const json = fabricCanvas.current.toJSON();
+        setHistory(prev => {
+            const newState = prev.slice(0, historyStep + 1);
+            return [...newState, json];
+        });
+        setHistoryStep(prev => prev + 1);
+    };
+
+    const undo = () => {
+        if (historyStep <= 0 || !fabricCanvas.current) return;
+        const nextStep = historyStep - 1;
+        setHistoryStep(nextStep);
+        fabricCanvas.current.loadFromJSON(history[nextStep], () => {
+            fabricCanvas.current.renderAll();
+            throttleSync(0);
+        });
+    };
+
+    const redo = () => {
+        if (historyStep >= history.length - 1 || !fabricCanvas.current) return;
+        const nextStep = historyStep + 1;
+        setHistoryStep(nextStep);
+        fabricCanvas.current.loadFromJSON(history[nextStep], () => {
+            fabricCanvas.current.renderAll();
+            throttleSync(0);
+        });
+    };
 
     // 1. Responsive Canvas Logic
     useEffect(() => {
@@ -98,9 +135,9 @@ export const DesignStudio = () => {
         updateSize();
         window.addEventListener('resize', updateSize);
 
-        canvas.on('object:added', () => throttleSync());
-        canvas.on('object:modified', () => throttleSync());
-        canvas.on('object:removed', () => throttleSync());
+        canvas.on('object:added', () => { saveHistory(); throttleSync(); });
+        canvas.on('object:modified', () => { saveHistory(); throttleSync(); });
+        canvas.on('object:removed', () => { saveHistory(); throttleSync(); });
 
         updateGarmentBase(canvas);
 
@@ -125,6 +162,18 @@ export const DesignStudio = () => {
 
     const MOCKUPS = {
         tshirt: {
+            front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-front.png',
+            back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-back.png'
+        },
+        jacket: {
+            front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-front.png',
+            back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-back.png'
+        },
+        shorts: {
+            front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-front.png',
+            back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-back.png'
+        },
+        cap: {
             front: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-front.png',
             back: 'https://raw.githubusercontent.com/DeveshInani/Fusion-SportsWear/main/Frontend/public/mockups/tshirt-back.png'
         }
@@ -164,6 +213,8 @@ export const DesignStudio = () => {
         });
         fabricCanvas.current.add(text);
         fabricCanvas.current.setActiveObject(text);
+        saveHistory();
+        throttleSync();
     };
 
     const handleUpload = (e) => {
@@ -176,6 +227,8 @@ export const DesignStudio = () => {
                 img.set({ left: 100, top: 100 });
                 fabricCanvas.current.add(img);
                 fabricCanvas.current.setActiveObject(img);
+                saveHistory();
+                throttleSync();
             });
         };
         reader.readAsDataURL(file);
@@ -185,7 +238,15 @@ export const DesignStudio = () => {
         setIsLoading(true);
         try {
             const data = fabricCanvas.current.toDataURL({ format: 'png' });
-            await api.post('/custom-orders/', { garment_type: garment, garment_color: color, design_image: data });
+            const orderData = {
+                garment_type: garment,
+                garment_color: color,
+                design_image: data,
+                quantity: quantity ? parseInt(quantity) : null,
+                purpose: purpose || null,
+                material: material || null
+            };
+            await api.post('/custom-orders/', orderData);
             navigate('/dashboard/customer');
         } catch (e) {
             alert("Failed to submit design. Please try again.");
@@ -196,7 +257,10 @@ export const DesignStudio = () => {
         <DashboardLayout title="Design Studio">
             <div className="flex flex-col lg:flex-row gap-8 h-[calc(100vh-12rem)] relative" ref={containerRef}>
                 {/* Design Controls */}
-                <div className="lg:w-80 flex flex-col gap-6 relative z-10">
+                <div className={`flex flex-col gap-6 relative z-10 transition-all ${leftSidebarOpen ? 'lg:w-80' : 'lg:w-20'}`}>
+                    <div className="flex justify-end px-2">
+                        <button onClick={() => setLeftSidebarOpen(prev => !prev)} className="text-slate-500 hover:text-primary-blue text-xs font-bold">{leftSidebarOpen ? '<<' : '>>'}</button>
+                    </div>
                     <div className="bg-white/80 backdrop-blur-3xl rounded-[2.5rem] border border-slate-100 p-8 shadow-2xl flex-grow overflow-y-auto">
                         <div className="flex items-center gap-4 mb-10">
                             <div className="p-3 bg-primary-blue rounded-xl text-white shadow-xl">
@@ -259,6 +323,39 @@ export const DesignStudio = () => {
                                                         style={{ backgroundColor: c }}
                                                     />
                                                 ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="space-y-4">
+                                            <div>
+                                                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-3 block">Quantity (Optional)</label>
+                                                <input
+                                                    type="number"
+                                                    value={quantity}
+                                                    onChange={(e) => setQuantity(e.target.value)}
+                                                    placeholder="e.g. 100"
+                                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue/20 transition-all"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-3 block">Purpose (Optional)</label>
+                                                <input
+                                                    type="text"
+                                                    value={purpose}
+                                                    onChange={(e) => setPurpose(e.target.value)}
+                                                    placeholder="e.g. School Uniform"
+                                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue/20 transition-all"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300 mb-3 block">Material (Optional)</label>
+                                                <input
+                                                    type="text"
+                                                    value={material}
+                                                    onChange={(e) => setMaterial(e.target.value)}
+                                                    placeholder="e.g. Cotton"
+                                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-blue/20 transition-all"
+                                                />
                                             </div>
                                         </div>
                                     </>
@@ -326,38 +423,43 @@ export const DesignStudio = () => {
 
                     {/* Canvas Center */}
                     <div className="relative z-10 transition-all duration-700 hover:scale-[1.01]">
-                        <div className={`hidden lg:flex absolute inset-0 rounded-[3rem] border-2 border-primary-blue/5 pointer-events-none scale-105 ${show3D ? 'opacity-0' : 'opacity-100'}`} />
+                        {/* 3D rendering panel */}
                         <AnimatePresence mode="wait">
-                            {show3D ? (
-                                <motion.div key="3d" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="w-full h-full min-w-[300px] min-h-[400px]">
-                                    <ThreeCanvas camera={{ position: [0, 0, 10], fov: 25 }}>
-                                        <ambientLight intensity={0.5} />
-                                        <Stage environment="city" intensity={0.6}>
-                                            <Garment3D modelUrl={MODELS[garment]} textures={threeTexture} color={color} />
-                                        </Stage>
-                                        <OrbitControls makeDefault minPolarAngle={Math.PI / 2.5} maxPolarAngle={Math.PI / 1.5} />
-                                    </ThreeCanvas>
-                                </motion.div>
-                            ) : (
-                                <motion.div key="2d" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative">
-                                    <canvas ref={canvasRef} className="drop-shadow-[0_40px_80px_rgba(0,0,0,0.15)] rounded-[2rem]" />
-                                    <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-white px-6 py-2 rounded-full border border-slate-100 text-[8px] font-black uppercase tracking-[0.4em] text-slate-300">
-                                        Live Editor
-                                    </div>
-                                </motion.div>
-                            )}
+                            <motion.div key="3d" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="w-full h-full min-w-[300px] min-h-[400px]">
+                                <ThreeCanvas camera={{ position: [0, 0, cameraZ], fov: 25 }}>
+                                    <ambientLight intensity={0.5} />
+                                    <Stage environment="city" intensity={0.6}>
+                                        <Garment3D modelUrl={MODELS[garment]} textures={threeTexture} color={color} view={view} />
+                                    </Stage>
+                                    <OrbitControls
+                                        makeDefault
+                                        minPolarAngle={0}
+                                        maxPolarAngle={Math.PI}
+                                        minDistance={3}
+                                        maxDistance={20}
+                                        enableDamping
+                                        enableRotate
+                                        enablePan={true}
+                                        enableZoom
+                                        rotateSpeed={1}
+                                        zoomSpeed={1}
+                                        panSpeed={1}
+                                        onChange={throttleSync}
+                                    />
+                                </ThreeCanvas>
+                            </motion.div>
                         </AnimatePresence>
+
+                        <div className="hidden">
+                            <canvas ref={canvasRef} width={canvasDim.w} height={canvasDim.h} />
+                        </div>
                     </div>
 
-                    {/* Quick Tools */}
-                    <div className="absolute right-10 bottom-10 flex flex-col gap-4 z-20">
-                        <button
-                            onClick={() => setShow3D(!show3D)}
-                            className="w-16 h-16 bg-slate-900 text-white rounded-3xl flex flex-col items-center justify-center gap-1.5 shadow-2xl hover:bg-primary-blue hover:-translate-y-2 transition-all group"
-                        >
-                            {show3D ? <MousePointer2 className="w-6 h-6" /> : <Box className="w-6 h-6 group-hover:rotate-12 transition-transform" /> }
-                            <span className="text-[7px] font-black uppercase tracking-widest">{show3D ? 'Edit 2D' : 'View 3D'}</span>
-                        </button>
+                    {/* Quick Zoom Controls */}
+                    <div className="absolute right-10 bottom-10 flex flex-col gap-2 z-20">
+                        <button onClick={() => setCameraZ((z) => Math.max(3, z - 1))} className="px-3 py-1 bg-white rounded-full border border-slate-200">Zoom In</button>
+                        <button onClick={() => setCameraZ((z) => Math.min(20, z + 1))} className="px-3 py-1 bg-white rounded-full border border-slate-200">Zoom Out</button>
+                        <span className="text-xs font-black uppercase tracking-widest text-slate-500">Distance: {cameraZ.toFixed(1)}</span>
                     </div>
                 </div>
 

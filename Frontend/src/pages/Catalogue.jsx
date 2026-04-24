@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronRight, ShoppingBag, ShieldCheck, Mail } from 'lucide-react';
+import { Search, ChevronRight, ShoppingBag, ShieldCheck, Mail, Zap, MessageSquare } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { cn } from '@/utils/cn';
 import api from '@/services/api';
@@ -101,6 +101,26 @@ export const Catalogue = () => {
         setSelectedProduct(product);
         setIsEnquiryModalOpen(true);
         setSubmitStatus(null);
+        setErrorMessage(null);
+    };
+
+    const handleWhatsAppChat = () => {
+        if (!selectedProduct) return;
+
+        const message = `Hi Fusion SportsWear! I'm interested in this product.
+
+Product: ${selectedProduct.name}
+Category: ${selectedProduct.category || 'Product'}
+Name: ${enquiryForm.name}
+Email: ${enquiryForm.email}
+Phone: ${enquiryForm.phone}
+Quantity: ${enquiryForm.quantity}
+Requirements: ${enquiryForm.message}
+
+Please help me with this enquiry.`;
+
+        const whatsappUrl = `https://wa.me/919849032961?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, '_blank');
     };
 
     const handleEnquirySubmit = async (e) => {
@@ -183,6 +203,12 @@ export const Catalogue = () => {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
+                        <button
+                            onClick={() => window.location.href = '/design-studio'}
+                            className="px-8 py-5 bg-[#0ea5e9] text-white font-black rounded-2xl text-[11px] uppercase tracking-[0.2em] shadow-2xl shadow-sky-100 hover:bg-slate-900 transition-all flex items-center gap-3 whitespace-nowrap"
+                        >
+                            <Zap className="w-4 h-4" /> Custom Design
+                        </button>
                     </div>
 
                     {/* Category Tags */}
@@ -417,10 +443,24 @@ export const Catalogue = () => {
                         >
                             {isSubmitting ? 'Sending...' : 'Send Enquiry'}
                         </button>
+
+                        <div className="flex items-center gap-4">
+                            <div className="flex-1 h-px bg-slate-200"></div>
+                            <span className="text-slate-400 text-[10px] font-black uppercase tracking-widest px-2">or</span>
+                            <div className="flex-1 h-px bg-slate-200"></div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleWhatsAppChat}
+                            className="w-full py-4 bg-green-500 hover:bg-green-600 text-white font-black uppercase tracking-widest rounded-xl transition-all active:scale-95 shadow-xl shadow-green-200 flex items-center justify-center gap-3"
+                        >
+                            Chat on WhatsApp
+                            <MessageSquare className="w-4 h-4" />
+                        </button>
                     </form>
                 )}
             </Modal>
         </div>
     );
 };
-

@@ -11,6 +11,9 @@ class CustomOrder(Base):
     garment_type = Column(String(50), nullable=False) # tshirt, hoodie, etc.
     garment_color = Column(String(20), nullable=False) # hex code
     design_image = Column(Text, nullable=False) # base64 PNG
+    quantity = Column(Integer, nullable=True)
+    purpose = Column(String(100), nullable=True)
+    material = Column(String(100), nullable=True)
     notes = Column(Text, nullable=True)
     status = Column(String(20), default="pending") # pending, approved, rejected
     admin_note = Column(Text, nullable=True)

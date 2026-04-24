@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock, MessageSquare, Send, Globe, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
 import { SectionWrapper } from '@/components/common/SectionWrapper';
@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/utils/cn';
 
 const ContactInfoCard = ({ icon: Icon, title, content, subContent, delay = 0 }) => (
-    <motion.div 
+    <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ delay }}
@@ -27,6 +27,8 @@ const ContactInfoCard = ({ icon: Icon, title, content, subContent, delay = 0 }) 
 
 export const Contact = () => {
     const { user } = useAuth();
+    const [status, setStatus] = useState('idle');
+    const [errorMsg, setErrorMsg] = useState('');
     const [formData, setFormData] = useState({
         name: user?.name || '',
         email: user?.email || '',
@@ -36,8 +38,29 @@ export const Contact = () => {
         message: ''
     });
 
-    const [status, setStatus] = useState('idle');
-    const [errorMsg, setErrorMsg] = useState('');
+    useEffect(() => {
+        setFormData((prev) => ({
+            ...prev,
+            name: user?.name || '',
+            email: user?.email || ''
+        }));
+    }, [user]);
+
+    const handleWhatsAppChat = () => {
+        const message = `Hi Fusion SportsWear! I'm interested in your services.
+
+Name: ${formData.name}
+Email: ${formData.email}
+Organization: ${formData.institution}
+Quantity: ${formData.quantity_range}
+Type: ${formData.requirement_type}
+Requirements: ${formData.message}
+
+Please help me with my enquiry.`;
+
+        const whatsappUrl = `https://wa.me/919849032961?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, '_blank');
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -99,7 +122,7 @@ export const Contact = () => {
                             icon={Mail}
                             title="Email Us"
                             content="fusionsports99@gmail.com"
-                            subContent="Avg. Response: 4 Hours"
+                            subContent="We respond within 24-48 hours"
                             delay={0.2}
                         />
                         <ContactInfoCard
@@ -109,7 +132,7 @@ export const Contact = () => {
                             subContent="Mobile: +91 9959550505"
                             delay={0.3}
                         />
-                        
+
                         <div className="mt-12 p-10 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm relative overflow-hidden group hover:border-primary-blue/30 transition-all duration-500">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-primary-blue/5 rounded-full -mr-16 -mt-16 group-hover:scale-110 transition-transform duration-700" />
                             <h5 className="font-black text-slate-900 mb-4 flex items-center gap-3 uppercase text-[10px] tracking-widest relative z-10">
@@ -128,7 +151,7 @@ export const Contact = () => {
                     <div className="lg:col-span-7">
                         <div className="bg-white p-8 md:p-14 rounded-[3rem] shadow-2xl shadow-primary-blue/10 border border-slate-100 relative">
                             <div className="absolute top-0 left-14 w-24 h-2.5 bg-primary-blue rounded-b-3xl" />
-                            
+
                             <div className="mb-10">
                                 <h3 className="text-3xl font-black text-slate-900 mb-3 tracking-tighter uppercase">Send an Enquiry</h3>
                                 <p className="text-slate-400 text-[10px] font-black uppercase tracking-widest">Fields marked with * are required</p>
@@ -244,7 +267,7 @@ export const Contact = () => {
                                         </div>
 
                                         {status === 'error' && (
-                                            <motion.div 
+                                            <motion.div
                                                 initial={{ opacity: 0, x: -20 }}
                                                 animate={{ opacity: 1, x: 0 }}
                                                 className="flex items-center gap-3 p-5 bg-red-50 text-red-600 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-red-100"
@@ -259,8 +282,23 @@ export const Contact = () => {
                                             disabled={status === 'submitting'}
                                             className="w-full py-6 bg-primary-blue text-white font-black uppercase tracking-[0.3em] text-[11px] rounded-[1.5rem] shadow-2xl shadow-primary-blue/30 hover:bg-slate-900 hover:-translate-y-1 transition-all flex items-center justify-center gap-4 disabled:opacity-50 disabled:translate-y-0 active:scale-95 group"
                                         >
-                                            {status === 'submitting' ? 'Sending...' : 'Send Enquiry'} 
+                                            {status === 'submitting' ? 'Sending...' : 'Send Enquiry'}
                                             <Send className={cn("w-5 h-5 transition-transform group-hover:translate-x-2 group-hover:-translate-y-2", status === 'submitting' && "animate-pulse")} />
+                                        </button>
+
+                                        <div className="flex items-center gap-4 pt-4">
+                                            <div className="flex-1 h-px bg-slate-200"></div>
+                                            <span className="text-slate-400 text-[10px] font-black uppercase tracking-widest px-4">or</span>
+                                            <div className="flex-1 h-px bg-slate-200"></div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleWhatsAppChat}
+                                            className="w-full py-6 bg-green-500 text-white font-black uppercase tracking-[0.3em] text-[11px] rounded-[1.5rem] shadow-2xl shadow-green-500/30 hover:bg-green-600 hover:-translate-y-1 transition-all flex items-center justify-center gap-4 active:scale-95 group"
+                                        >
+                                            Chat with us on WhatsApp
+                                            <MessageSquare className="w-5 h-5 transition-transform group-hover:translate-x-2 group-hover:-translate-y-2" />
                                         </button>
                                     </motion.form>
                                 )}

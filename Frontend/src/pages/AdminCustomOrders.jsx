@@ -209,6 +209,27 @@ export const AdminCustomOrders = () => {
                                             </div>
                                         </div>
 
+                                        <div className="grid grid-cols-3 gap-4">
+                                            {selectedOrder.quantity && (
+                                                <div className="bg-slate-50 p-4 rounded-2xl">
+                                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Quantity</p>
+                                                    <p className="text-sm font-black text-slate-900">{selectedOrder.quantity} Units</p>
+                                                </div>
+                                            )}
+                                            {selectedOrder.purpose && (
+                                                <div className="bg-slate-50 p-4 rounded-2xl">
+                                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Purpose</p>
+                                                    <p className="text-sm font-black text-slate-900 uppercase">{selectedOrder.purpose}</p>
+                                                </div>
+                                            )}
+                                            {selectedOrder.material && (
+                                                <div className="bg-slate-50 p-4 rounded-2xl">
+                                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Material</p>
+                                                    <p className="text-sm font-black text-slate-900 uppercase">{selectedOrder.material}</p>
+                                                </div>
+                                            )}
+                                        </div>
+
                                         <div className="bg-slate-50 p-6 rounded-2xl">
                                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Customer Notes</p>
                                             <p className="text-xs text-slate-600 leading-relaxed font-medium">

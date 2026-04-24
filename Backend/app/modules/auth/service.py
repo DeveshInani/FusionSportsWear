@@ -4,7 +4,8 @@ from app.core.security import verify_password, create_access_token
 from app.modules.auth.schemas import LoginRequest
 
 def authenticate_user(db: Session, login_data: LoginRequest):
-    user = get_user_by_email(db, login_data.email)
+    email = login_data.email.strip().lower()
+    user = get_user_by_email(db, email)
     if not user:
         return None
     if not verify_password(login_data.password, user.hashed_password):

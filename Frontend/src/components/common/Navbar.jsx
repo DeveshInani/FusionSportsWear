@@ -27,6 +27,7 @@ const navItems = [
         ]
     },
     { name: 'Our Process', path: '/our-process' },
+    { name: 'Design Studio', path: '/design-studio' },
     { name: 'Contact Us', path: '/contact' },
 ];
 

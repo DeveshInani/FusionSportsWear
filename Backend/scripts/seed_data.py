@@ -1,3 +1,12 @@
+import os
+import sys
+
+# Ensure the project root is on PYTHONPATH when running this script directly.
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+import app.infrastructure.models  # register all ORM models with SQLAlchemy metadata
 from sqlalchemy.orm import Session
 from app.infrastructure.database import SessionLocal, engine, Base
 from app.modules.catalogue.models import Product

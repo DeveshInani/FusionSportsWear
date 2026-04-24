@@ -23,9 +23,14 @@ class EnquiryCreate(EnquiryBase):
 class EnquiryStatusUpdate(BaseModel):
     status: EnquiryStatus
 
+class EnquiryResponseUpdate(BaseModel):
+    response: str
+
 class EnquiryResponse(EnquiryBase):
     id: int
     status: EnquiryStatus
+    response: Optional[str] = None
+    response_date: Optional[datetime] = None
     product_name: Optional[str] = None
     product_category: Optional[str] = None
     product_group: Optional[str] = None

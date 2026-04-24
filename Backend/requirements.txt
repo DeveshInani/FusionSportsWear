@@ -7,6 +7,6 @@ pydantic==2.12.5
 pydantic-settings==2.13.1
 python-dotenv==1.2.1
 python-jose[cryptography]
-passlib[bcrypt]
+passlib==1.7.4
 bcrypt==3.2.0
 email-validator

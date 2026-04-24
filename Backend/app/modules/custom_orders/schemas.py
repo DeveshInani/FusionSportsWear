@@ -6,6 +6,9 @@ class CustomOrderBase(BaseModel):
     garment_type: str
     garment_color: str
     design_image: str
+    quantity: Optional[int] = None
+    purpose: Optional[str] = None
+    material: Optional[str] = None
     notes: Optional[str] = None
 
 class CustomOrderCreate(CustomOrderBase):
@@ -20,6 +23,8 @@ class CustomOrderResponse(CustomOrderBase):
     user_id: int
     status: str
     admin_note: Optional[str] = None
+    customer_name: Optional[str] = None
+    customer_email: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 

@@ -1,18 +1,29 @@
 from datetime import datetime, timedelta
 from typing import Any, Union
+import bcrypt
 from jose import jwt
-from passlib.context import CryptContext
+from passlib.hash import pbkdf2_sha256
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt", "pbkdf2_sha256"], deprecated="auto")
+MAX_PASSWORD_LENGTH = 4096
+_BCRYPT_PREFIXES = ("$2a$", "$2b$", "$2y$")
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return pbkdf2_sha256.hash(password)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    try:
+        if hashed_password.startswith(_BCRYPT_PREFIXES):
+            return bcrypt.checkpw(
+                plain_password.encode("utf-8"),
+                hashed_password.encode("utf-8"),
+            )
+        return pbkdf2_sha256.verify(plain_password, hashed_password)
+    except (TypeError, ValueError):
+        # bcrypt raises on inputs longer than 72 bytes; treat that as a failed login.
+        return False
 
 
 def create_access_token(subject: Union[str, Any], expires_delta: timedelta = None) -> str:

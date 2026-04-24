@@ -24,152 +24,98 @@ const productSections = [
         title: "Crafted Uniforms.",
         subtitle: "Designed for Identity.",
         desc: "Premium fabrics, custom designs, and durable stitching tailored for schools, corporates, and sports teams.",
-        img: "https://images.unsplash.com/photo-1558222218-b7b54eede3f3?auto=format&fit=crop&q=80&w=2000",
-        type: "intro"
-    },
-    {
-        id: "school",
-        title: "School Uniforms",
-        tagline: "Clean. Comfortable. Durable.",
-        desc: "We engineer school uniforms that survive the playground while maintaining a sharp, institutional look. Our fabrics are selected for daily resilience and student comfort.",
-        img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&q=80&w=2000",
-        specs: [
-            { label: "Material", value: "Cotton-Poly Blend (65/35)" },
-            { label: "Fabric", value: "Fine Twill / Pique" },
-            { label: "GSM", value: "180 - 220 Range" },
-            { label: "Usage", value: "Daily Institutional Wear" }
-        ],
-        features: ["Anti-Pilling Finish", "Reinforced Stitching", "Breathable Mesh"],
-        icon: School,
-        color: "text-blue-500"
-    },
-    {
-        id: "corporate",
-        title: "Corporate Wear",
-        tagline: "Professional. Sharp. Identity.",
-        desc: "Elevating your brand identity through bespoke executive wear. From formal shirts to custom blazers, we ensure your team looks as professional as their performance.",
-        img: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&q=80&w=2000",
-        specs: [
-            { label: "Material", value: "Premium Giza Cotton / PV" },
-            { label: "Fabric", value: "Oxford / Fil-a-Fil" },
-            { label: "GSM", value: "140 - 180 Range" },
-            { label: "Usage", value: "Executive Environments" }
-        ],
-        features: ["Easy-Iron Finish", "Custom Embroidery", "Breathable Weave"],
-        icon: Building2,
-        color: "text-slate-900"
+        type: "intro",
+        image: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1600&q=80"
     },
     {
         id: "sports",
-        title: "Sports & Athletics",
+        title: "Sports",
         tagline: "Performance. Speed. Unity.",
-        desc: "High-intensity athletic gear designed for maximum mobility. Our moisture-wicking technology keeps athletes cool under pressure while ensuring vibrant, long-lasting team colors.",
-        img: "https://images.unsplash.com/photo-1556906781-9a412961c28c?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "100% Micro-Polyester" },
-            { label: "Fabric", value: "Honeycomb / Birdseye" },
-            { label: "GSM", value: "140 - 160 Range" },
-            { label: "Usage", value: "Athletic Performance" }
-        ],
-        features: ["Moisture Wicking", "4-Way Stretch", "Rapid Dry Tech"],
+        desc: "High-intensity athletic gear designed for maximum mobility and team performance.",
         icon: Trophy,
-        color: "text-primary-blue"
+        color: "text-primary-blue",
+        image: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1600&q=80"
     },
     {
-        id: "bulk",
-        title: "Institutional Bulk",
-        tagline: "Scalable. Consistent. Quality.",
-        desc: "Rugged utility wear and event gear designed for high-volume deployments. We maintain strict quality control across thousands of units for events, factories, and logicstics.",
-        img: "https://plus.unsplash.com/premium_photo-1661919420067-1510d216bc35?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "Heavy Duty Drill / Canvas" },
-            { label: "Fabric", value: "Rugged Twill" },
-            { label: "GSM", value: "240 - 300 Range" },
-            { label: "Usage", value: "Industrial & Utility" }
-        ],
-        features: ["Tear Resistant", "Industrial Grade", "Bulk Precision"],
-        icon: Factory,
-        color: "text-accent-red"
+        id: "tshirt",
+        title: "T-Shirts",
+        tagline: "Comfort. Style. Quality.",
+        desc: "Premium t-shirts designed for comfort and durability in various applications.",
+        icon: CheckCircle2,
+        color: "text-blue-500",
+        image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1600&q=80"
     },
     {
-        id: "sports-apparel",
-        title: "High Performance. Technical Gear.",
-        subtitle: "Sports Apparel",
-        desc: "Advanced compression and ventilation gear. Designed to optimize heat dissipation and muscle support for elite athletes.",
-        img: "https://images.unsplash.com/photo-1517870662584-88aa3801f4c7?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "Polyamide / Elastane" },
-            { label: "Fabric", value: "Technical Compression" },
-            { label: "GSM", value: "220 - 280 Range" },
-            { label: "Usage", value: "Professional Sports" }
-        ],
-        features: ["Graduated Compression", "Laser-Cut Vents", "Anti-Friction Seams"],
+        id: "shorts",
+        title: "Shorts",
+        tagline: "Lightweight. Breathable. Active.",
+        desc: "Comfortable shorts perfect for sports and casual wear.",
         icon: Activity,
-        color: "text-primary-blue"
+        color: "text-emerald-500",
+        image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1600&q=80"
+    },
+    {
+        id: "pants",
+        title: "Pants",
+        tagline: "Professional. Durable. Versatile.",
+        desc: "High-quality pants for various institutional and professional needs.",
+        icon: Building2,
+        color: "text-slate-900",
+        image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=1600&q=80"
+    },
+    {
+        id: "school-uniforms",
+        title: "School Uniforms",
+        tagline: "Clean. Comfortable. Durable.",
+        desc: "School uniforms that survive the playground while maintaining a sharp, institutional look.",
+        icon: School,
+        color: "text-blue-500",
+        image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80"
+    },
+    {
+        id: "corporate-uniforms",
+        title: "Corporate Uniforms",
+        tagline: "Professional. Sharp. Identity.",
+        desc: "Elevating your brand identity through bespoke executive wear.",
+        icon: Building2,
+        color: "text-slate-900",
+        image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1600&q=80"
+    },
+    {
+        id: "industrial-uniforms",
+        title: "Industrial Uniforms",
+        tagline: "Rugged. Safe. Functional.",
+        desc: "Heavy-duty utility wear designed for industrial and utility applications.",
+        icon: Factory,
+        color: "text-accent-red",
+        image: "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1600&q=80"
     },
     {
         id: "socks",
-        title: "Premium Socks",
+        title: "Socks",
         tagline: "Cushioned. Anti-Microbial. Soft.",
-        desc: "Engineered for long-lasting comfort. Our socks feature Terry-cushioned soles and arch support to reduce fatigue during institutional or athletic activities.",
-        img: "https://images.unsplash.com/photo-1582966772640-310b9a47ef0e?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "80% Cotton / 20% Spandex" },
-            { label: "Fabric", value: "Terry Cushion Knit" },
-            { label: "GSM", value: "High Density Weight" },
-            { label: "Usage", value: "Athletic & Formal" }
-        ],
-        features: ["Odor Control", "Arch Compression", "Breathable Top Mesh"],
+        desc: "Engineered for long-lasting comfort and performance.",
         icon: Target,
-        color: "text-emerald-500"
+        color: "text-emerald-500",
+        image: "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?auto=format&fit=crop&w=1600&q=80"
     },
     {
-        id: "ties",
-        title: "Identity Ties",
+        id: "tie",
+        title: "Ties",
         tagline: "Sharp. Elegant. Woven.",
-        desc: "The finishing touch to your institutional brand. Hand-finished Jacquard ties with bespoke logo weaving and vibrant colors that never fade.",
-        img: "https://images.unsplash.com/photo-1598136490941-30d885318abd?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "Fine Micro-Fiber / Silk" },
-            { label: "Fabric", value: "Bespoke Jacquard" },
-            { label: "GSM", value: "N/A (Fine Thread Count)" },
-            { label: "Usage", value: "School & Corporate" }
-        ],
-        features: ["Hand-Finished Seams", "Vibrant Logo Weave", "Stain Resistant"],
+        desc: "The finishing touch to your institutional brand.",
         icon: Layers,
-        color: "text-indigo-600"
+        color: "text-indigo-600",
+        image: "https://images.unsplash.com/photo-1593032465171-8bd2f1bce0d4?auto=format&fit=crop&w=1600&q=80"
     },
     {
         id: "shoes",
-        title: "Institutional Shoes",
+        title: "Shoes",
         tagline: "Lightweight. Steady. Ergonomic.",
-        desc: "Footwear designed for institutional health. Featuring non-marking soles and ergonomic insoles to support development and long-shift comfort.",
-        img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "Breathable Mesh / Synthetic" },
-            { label: "Fabric", value: "Vulcanized Rubber" },
-            { label: "GSM", value: "Extra-Light Weight" },
-            { label: "Usage", value: "Physical Education" }
-        ],
-        features: ["Anti-Skid Sole", "Breathability Focus", "Impact Absorption"],
+        desc: "Footwear designed for institutional health and comfort.",
         icon: Zap,
-        color: "text-amber-500"
-    },
-    {
-        id: "kit",
-        title: "School Gear & Kits",
-        tagline: "Rugged. Spacious. Organized.",
-        desc: "Heavy-duty student equipment. Our bags and kits are built with military-grade thread to survive the most rigorous daily schedules.",
-        img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&q=80&w=1200",
-        specs: [
-            { label: "Material", value: "Waterproof 600D Nylon" },
-            { label: "Fabric", value: "Rugged Cordura Weave" },
-            { label: "GSM", value: "Industrial Grade" },
-            { label: "Usage", value: "Student Organization" }
-        ],
-        features: ["YKK Puncture Proof Zips", "Waterproof Lining", "Glow-in-Dark Stripes"],
-        icon: Package,
-        color: "text-orange-600"
+        color: "text-amber-500",
+        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1600&q=80"
     }
 ];
 
@@ -181,25 +127,38 @@ const SpecBlock = ({ label, value }) => (
 );
 
 export const WhatWeServe = () => {
+    const handleWhatsAppChat = (section) => {
+        const message = `Hi Fusion SportsWear! I'm interested in your ${section.title}.
+
+Category: ${section.title}
+Type: ${section.tagline}
+Requirements: Please share more details, pricing, and customization options.
+
+Please help me with this enquiry.`;
+
+        const whatsappUrl = `https://wa.me/919849032961?text=${encodeURIComponent(message)}`;
+        window.open(whatsappUrl, '_blank');
+    };
+
     return (
         <div className="h-[calc(100vh-5rem)] overflow-y-scroll snap-y snap-mandatory scroll-smooth bg-slate-950">
             {productSections.map((section, idx) => (
                 <section 
                     key={section.id}
-                    className="relative h-[calc(100vh-5rem)] w-full snap-start flex items-center justify-center overflow-hidden"
+                    className="relative h-[calc(100vh-5rem)] w-full snap-start flex items-center justify-center overflow-hidden bg-slate-900"
                 >
-                    {/* Background Image */}
-                    <div className="absolute inset-0 z-0">
-                        <img 
-                            src={section.img} 
-                            alt={section.title} 
-                            className="w-full h-full object-cover brightness-50"
+                    <div className="absolute inset-0">
+                        <img
+                            src={section.image}
+                            alt={section.title}
+                            className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-transparent to-slate-950" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/82 to-slate-950/45" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(14,165,233,0.22),transparent_32%),radial-gradient(circle_at_bottom_left,rgba(15,23,42,0.72),transparent_38%)]" />
                     </div>
 
                     {/* Content Overlay */}
-                    <div className="relative z-10 max-w-7xl mx-auto px-6 w-full h-full flex flex-col justify-end pb-32 pt-24">
+                    <div className="relative z-10 max-w-7xl mx-auto px-6 w-full h-full flex flex-col justify-center">
                         <motion.div
                             initial={{ opacity: 0, y: 50 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -238,30 +197,28 @@ export const WhatWeServe = () => {
                                         {section.desc}
                                     </p>
 
-                                    {/* Tech Spec Bar */}
-                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-12 p-10 bg-white/5 backdrop-blur-xl rounded-[2.5rem] border border-white/10 mb-12 shadow-2xl relative overflow-hidden group">
-                                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary-blue to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-                                        {section.specs.map((spec, i) => (
-                                            <SpecBlock key={i} {...spec} />
-                                        ))}
-                                    </div>
-
-                                    {/* Features & Action */}
-                                    <div className="flex flex-wrap items-center gap-12">
-                                        <div className="flex gap-8">
-                                            {section.features.map((feat, i) => (
-                                                <div key={i} className="flex items-center gap-2">
-                                                    <CheckCircle2 className="w-4 h-4 text-primary-blue" />
-                                                    <span className="text-[10px] font-black uppercase tracking-widest text-white/70">{feat}</span>
+                                    <div className="space-y-5">
+                                        <p className="text-[11px] font-black uppercase tracking-[0.32em] text-white/55">
+                                             Contact Us Through Enquiry or WhatsApp for More Details
+                                        </p>
+                                        <div className="flex flex-wrap items-center gap-4">
+                                            <Link
+                                                to="/contact"
+                                                className="inline-flex min-h-16 min-w-[240px] items-center justify-between gap-4 px-6 py-4 bg-white text-slate-950 rounded-2xl font-black uppercase text-[11px] tracking-widest shadow-2xl shadow-black/20 hover:bg-primary-blue hover:text-white transition-all group"
+                                            >
+                                                <span>Send Enquiry</span>
+                                                <div className="w-10 h-10 bg-slate-950/5 text-slate-950 rounded-full flex items-center justify-center group-hover:bg-white/15 group-hover:text-white transition-all">
+                                                    <ArrowUpRight className="w-5 h-5" />
                                                 </div>
-                                            ))}
+                                            </Link>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleWhatsAppChat(section)}
+                                                className="inline-flex min-h-16 min-w-[240px] items-center justify-center gap-3 px-6 py-4 bg-green-500 text-white font-black uppercase text-[11px] tracking-widest rounded-2xl shadow-2xl shadow-green-500/20 hover:bg-green-600 transition-all"
+                                            >
+                                                <span>WhatsApp Contact</span>
+                                            </button>
                                         </div>
-                                        <Link to="/contact" className="ml-auto flex items-center gap-4 group">
-                                            <span className="text-[12px] font-black uppercase tracking-widest text-white">Get Custom Quote</span>
-                                            <div className="w-12 h-12 bg-white text-slate-950 rounded-full flex items-center justify-center group-hover:bg-primary-blue group-hover:text-white transition-all">
-                                                <ArrowUpRight className="w-6 h-6" />
-                                            </div>
-                                        </Link>
                                     </div>
                                 </>
                             )}

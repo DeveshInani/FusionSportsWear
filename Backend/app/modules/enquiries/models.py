@@ -21,6 +21,8 @@ class Enquiry(Base):
     message = Column(Text, nullable=False)
     quantity = Column(Integer, default=1)
     status = Column(Enum(EnquiryStatus), default=EnquiryStatus.pending)
+    response = Column(Text, nullable=True)
+    response_date = Column(DateTime, nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)

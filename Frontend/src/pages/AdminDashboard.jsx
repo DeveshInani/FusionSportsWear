@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { Search, Bell, User, TrendingUp, ShoppingBag, Truck, Package, BarChart3, Activity } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { motion } from 'framer-motion';
+import api from '@/services/api';
 
 const summaryCards = [
     { label: 'Total Sales', value: '$124,400', icon: TrendingUp, color: 'bg-white', iconColor: 'text-primary-blue', trend: '+12.5%' },
@@ -20,6 +21,23 @@ const orders = [
 ];
 
 export const AdminDashboard = () => {
+    const [stats, setStats] = useState({ pending_enquiries: 0, pending_custom_orders: 0 });
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchStats = async () => {
+            try {
+                const response = await api.get('/enquiries/stats/dashboard');
+                setStats(response.data);
+            } catch (error) {
+                console.error('Failed to fetch dashboard stats:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchStats();
+    }, []);
     return (
         <DashboardLayout title="Dashboard">
             <div className="mb-10 px-8 py-10 bg-slate-950 rounded-[2.5rem] relative overflow-hidden group">
@@ -27,7 +45,9 @@ export const AdminDashboard = () => {
                 <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
                     <div>
                         <h2 className="text-4xl font-black text-white tracking-tight mb-2">Welcome back, <span className="text-primary-blue underline decoration-2 underline-offset-8">Admin</span> 👋</h2>
-                        <p className="text-slate-400 font-medium tracking-wide">You have 12 new enquiries and 8 pending custom orders today.</p>
+                        <p className="text-slate-400 font-medium tracking-wide">
+                            {loading ? 'Loading...' : `You have ${stats.pending_enquiries} new enquiries and ${stats.pending_custom_orders} pending custom orders today.`}
+                        </p>
                     </div>
                     <div className="flex items-center gap-4 w-full lg:w-auto">
                         <div className="relative flex-1 lg:w-80">

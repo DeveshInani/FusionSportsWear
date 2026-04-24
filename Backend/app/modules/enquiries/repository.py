@@ -43,6 +43,17 @@ def update_enquiry_status(db: Session, enquiry_id: int, status: str):
         db.refresh(db_enquiry)
     return db_enquiry
 
+def update_enquiry_response(db: Session, enquiry_id: int, response: str):
+    from datetime import datetime
+    db_enquiry = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
+    if db_enquiry:
+        db_enquiry.response = response
+        db_enquiry.response_date = datetime.utcnow()
+        db_enquiry.status = "responded"
+        db.commit()
+        db.refresh(db_enquiry)
+    return db_enquiry
+
 def delete_enquiry(db: Session, enquiry_id: int):
     db_enquiry = db.query(Enquiry).filter(Enquiry.id == enquiry_id).first()
     if db_enquiry:
