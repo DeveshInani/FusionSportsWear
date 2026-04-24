@@ -1,80 +1,179 @@
-# 🛠️ Fusion SportsWear - Backend Setup Guide
+# Backend Setup
 
-This guide provides detailed instructions for setting up and running the Fusion SportsWear FastAPI backend.
+This guide covers local setup for the FastAPI backend in `Backend/`.
 
-## 📋 Prerequisites
-- **Python**: 3.10 or higher
-- **MySQL**: 8.0+ (running on default port 3306)
-- **Virtual Environment**: `venv` or `conda`
+## Tech Stack
 
----
+- Python 3.10+
+- FastAPI
+- SQLAlchemy 2
+- Pydantic 2
+- Alembic
+- MySQL 8+
 
-## ⚙️ 1. Environment Configuration
+## Prerequisites
 
-1. **Create a `.env` file** in the `Backend/` root directory.
-2. **Add the following variables**:
-```env
-# Database Configuration
-DATABASE_URL=mysql+pymysql://<user>:<password>@localhost/fusionsportswear
+- Python 3.10 or newer installed
+- MySQL running locally or reachable from your machine
+- A database created for this project
 
-# Security (JWT)
-SECRET_KEY=your_super_secret_jwt_key_here
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=43200
-
-# App Meta
-APP_NAME="Fusion Sports Wear API"
-DEBUG=True
-```
-
----
-
-## 🏗️ 2. Installation & Setup
+## Backend Folder
 
 ```powershell
-# 1. Navigate to the project root
-cd FusionSportsWear/Backend
+cd Backend
+```
 
-# 2. Create and activate a Virtual Environment
+## 1. Create and activate a virtual environment
+
+```powershell
 python -m venv venv
 .\venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Initialize Database (Alembic)
-# Ensure your MySQL server is running and 'fusionsportswear' database is created.
-alembic upgrade head
-
-# 5. Seed Initial Data (Admin, Staff, and Sample Products)
-python seed_data.py
 ```
 
----
+## 2. Install dependencies
 
-## 🚀 3. Running the Server
-
-Start the development server with hot-reload enabled:
 ```powershell
-uvicorn app.main:app --reload
+pip install -r requirements.txt
 ```
-The API will be available at: **http://localhost:8000**
-Interactive Swagger Docs: **http://localhost:8000/docs**
 
----
+Current Python dependencies are defined in `Backend/requirements.txt`.
 
-## 📂 4. Core Architecture (DDD)
-The backend follows a modular, domain-driven structure:
-- **`app/modules`**: Contains the core business logic (Users, Products, Attendance, Enquiries).
-- **`app/core`**: Global configurations, security, and exception handlers.
-- **`app/infrastructure`**: Database connection settings and SQLAlchemy setup.
-- **`app/shared`**: Reusable dependencies like `get_db` and `current_user` checkers.
+## 3. Configure environment variables
 
----
+Copy `Backend/.env.example` to `Backend/.env` and update the values for your machine.
 
-## 📝 5. Development Notes
-- **Migrations**: Always run `alembic revision --autogenerate -m "description"` after modifying models in `app/modules`.
-- **Validation**: All request/response bodies are validated using Pydantic v2.
+Example:
 
----
-© 2026 Fusion Sports Wear Engineering.
+```env
+APP_NAME="Fusion SportsWear API"
+ENV=development
+VERSION=1.0.0
+CORS_ORIGINS=["http://localhost:5173","http://localhost:5174"]
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=fusionSportsWear_db
+DB_USER=your_username
+DB_PASSWORD=your_password
+DATABASE_URL=mysql+pymysql://your_username:your_password@127.0.0.1:3306/fusionSportsWear_db
+
+JWT_SECRET_KEY=replace-with-a-long-random-secret
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+```
+
+## 4. Create the MySQL database
+
+Create the database before starting the API.
+
+Example:
+
+```sql
+CREATE DATABASE fusionSportsWear_db;
+```
+
+## 5. Start the API
+
+Use this command from inside `Backend/`:
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+The API will be available at:
+- `http://localhost:8000`
+- Swagger docs: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Windows Note
+
+If `uvicorn app.main:app --reload` fails because `uvicorn.exe` is blocked by Windows App Control, use:
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+That runs the same server through Python and is safer on locked-down machines.
+
+## Database and Migrations
+
+Important behavior in the current codebase:
+
+- `Backend/app/main.py` calls `Base.metadata.create_all(bind=engine)` on startup.
+- That means missing tables are auto-created when the API starts.
+- Alembic migration files also exist in `Backend/migrations/versions`.
+
+Recommended local workflow:
+
+1. Create the MySQL database.
+2. Set `Backend/.env`.
+3. Start the API with `python -m uvicorn app.main:app --reload`.
+
+If your team relies on Alembic for schema history, you can also run:
+
+```powershell
+alembic upgrade head
+```
+
+## Seeding Data
+
+There is a seed script at `Backend/scripts/seed_data.py`.
+
+Run it only if you intentionally want to reset and repopulate your local database:
+
+```powershell
+python scripts/seed_data.py
+```
+
+Important:
+- this script drops all existing tables
+- recreates the schema
+- inserts seed roles, users, and sample catalogue data
+
+Do not run it against a database that contains important data.
+
+## API Modules
+
+The backend currently exposes these main route groups:
+
+- `/api/v1/auth`
+- `/api/v1/catalogue`
+- `/api/v1/enquiries`
+- `/api/v1/staff`
+- `/api/v1/attendance`
+- `/api/v1/custom-orders`
+- `/api/v1/users`
+
+## Troubleshooting
+
+### Backend does not start
+
+Check:
+- MySQL is running
+- the database exists
+- `DATABASE_URL` is valid
+- your virtual environment is activated
+
+### Frontend cannot connect to API
+
+Make sure:
+- backend is running on `http://localhost:8000`
+- `CORS_ORIGINS` includes your frontend URL
+- frontend `VITE_API_URL` points to `http://localhost:8000/api/v1`
+
+### `email-validator` or other module errors
+
+Reinstall dependencies:
+
+```powershell
+pip install -r requirements.txt
+```
+
+### Migration drift or schema mismatch
+
+Check:
+- `Backend/migrations/versions`
+- model changes under `Backend/app/modules`
+- whether local data needs a fresh reset
+
+If you are working locally and can discard data, reseeding may be simpler than patching manually.

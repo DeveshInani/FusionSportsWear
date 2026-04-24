@@ -1,68 +1,119 @@
-# 👕 Fusion SportsWear - Digital Transformation & UI Overhaul
+# Fusion SportsWear
 
-Fusion Sports Wear is a premium, full-stack manufacturing and institutional sales platform. This version features a complete UI/UX overhaul transitioning the brand into a high-end, "Designed for Identity" aesthetic using a **Sky Blue & Slate** design system.
+Fusion SportsWear is a full-stack manufacturing and institutional sales platform for uniforms, sportswear, catalogue enquiries, custom orders, and admin operations.
 
-## 🚀 Key Highlights (New in v2.0)
+This repository contains:
+- `Frontend/`: a React + Vite application for the public website, catalogue, design studio, customer flows, and admin dashboards
+- `Backend/`: a FastAPI + SQLAlchemy API backed by MySQL
 
-- **Premium "What We Serve" Showcase**: An Apple/Nike-style full-height scroll experience with technical fabric specifications (GSM, Material, Usage).
-- **In-House Infrastructure Hub**: Re-engineered Home page focusing on manufacturing transparency and production scale.
-- **Dynamic Brand Storytelling**: Infinite marquee-driven social proof for institutional clients and testimonials.
-- **Optimized Admin Suite**: Refined management interfaces for Attendance, Enquiries, Staff, and Inventory.
+## Stack
 
-## 🛠️ Technology Stack
+- Frontend: React 19, Vite, Framer Motion, Axios, Tailwind CSS, React Router, React Three Fiber
+- Backend: FastAPI, SQLAlchemy 2, Pydantic 2, Alembic, PyMySQL, JWT-based auth
+- Database: MySQL
 
-- **Frontend**: React 18, Vite, Tailwind CSS, Framer Motion (Animations), Axios.
-- **Backend**: FastAPI (Python 3.10+), SQLAlchemy (MySQL), Pydantic v2, JWT Security.
-- **Database**: MySQL.
+## Main Features
 
-## 📦 Setup & Installation
+- Public marketing pages such as Home, About, What We Serve, Our Process, and Contact
+- Product catalogue with enquiry submission and WhatsApp contact flow
+- Customer authentication and customer dashboard
+- Admin dashboards for enquiries, staff, custom orders, and attendance
+- Design studio with 3D garment assets under `Frontend/public/assets/3d`
 
-### 1. Prerequisites
-- **Python**: 3.10 or higher.
-- **Node.js**: 18.x (LTS) or higher.
-- **MySQL**: 8.0+ running on `localhost:3306`.
+## Project Structure
 
-### 2. Backend Setup
-```powershell
-# 1. Navigate to directory
-cd Backend
-
-# 2. Virtual Environment Setup
-python -m venv venv
-.\venv\Scripts\activate
-
-# 3. Dependency Installation
-pip install -r requirements.txt
-
-# 4. Database Configuration
-# Ensure your MySQL server has a database named 'fusionsportswear'
-# Create a .env file in /Backend with:
-# DATABASE_URL=mysql+pymysql://user:password@localhost/fusionsportswear
-
-# 5. Start the FastAPI Server
-uvicorn app.main:app --reload
+```text
+FusionSportsWear/
+|-- Backend/
+|   |-- app/
+|   |-- migrations/
+|   |-- scripts/
+|   `-- requirements.txt
+|-- Frontend/
+|   |-- public/
+|   |-- src/
+|   `-- package.json
+|-- BACKEND_SETUP.md
+|-- FRONTEND_SETUP.md
+`-- readme.md
 ```
 
-### 3. Frontend Setup
+## Quick Start
+
+### 1. Clone and enter the repository
+
 ```powershell
-# 1. Navigate to directory
+git clone https://github.com/DeveshInani/FusionSportsWear.git
+cd FusionSportsWear
+```
+
+### 2. Set up the backend
+
+Follow [BACKEND_SETUP.md](./BACKEND_SETUP.md).
+
+### 3. Set up the frontend
+
+Follow [FRONTEND_SETUP.md](./FRONTEND_SETUP.md).
+
+### 4. Run both apps
+
+- Backend API: `http://localhost:8000`
+- Swagger docs: `http://localhost:8000/docs`
+- Frontend app: `http://localhost:5173`
+
+## Environment Summary
+
+### Backend
+
+The backend reads configuration from `Backend/.env`. A sample file is available at `Backend/.env.example`.
+
+Important variables:
+- `DATABASE_URL`
+- `DB_HOST`
+- `DB_PORT`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+- `CORS_ORIGINS`
+- `JWT_SECRET_KEY`
+
+### Frontend
+
+The frontend can use `Frontend/.env` with these values:
+
+```env
+VITE_API_URL=http://localhost:8000/api/v1
+VITE_APP_NAME=Fusion SportsWear
+VITE_ENV=development
+```
+
+## Notes
+
+- The backend currently calls `Base.metadata.create_all()` on startup, so tables are created if they do not exist.
+- Alembic migrations are still present in `Backend/migrations/versions` and should be kept in sync for team environments and production-style deployments.
+- `Backend/scripts/seed_data.py` drops and recreates tables before seeding. Use it only when you intentionally want to reset local data.
+- On some Windows environments, `uvicorn.exe` may be blocked by App Control. If that happens, start the API with `python -m uvicorn app.main:app --reload`.
+- Some 3D assets in `Frontend/public/assets/3d` are large. GitHub may warn about them; Git LFS is recommended if asset usage grows.
+
+## Useful Commands
+
+### Backend
+
+```powershell
+cd Backend
+.\venv\Scripts\activate
+python -m uvicorn app.main:app --reload
+```
+
+### Frontend
+
+```powershell
 cd Frontend
-
-# 2. Install Dependencies
 npm install
-
-# 3. Start Development Server
 npm run dev
 ```
 
-## 📂 Architecture Overview
+## Related Docs
 
-- **`/Backend/app`**: Domain-driven modules (Users, Staff, Enquiries, Products).
-- **`/Frontend/src/pages`**: Premium landing experiences (`WhatWeServe.jsx`, `Fabrics.jsx`, `Home.jsx`).
-- **`/Frontend/src/layouts`**: Scalable dashboard and public layouts.
-
-## 📄 Commit History
-This update consolidates the visual identity relocation, manufacturing infrastructure restoration, and the removal of deprecated staff-accessible modules.
-
----
-© 2026 Fusion Sports Wear. All rights reserved.
+- [Backend setup](./BACKEND_SETUP.md)
+- [Frontend setup](./FRONTEND_SETUP.md)
